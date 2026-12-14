@@ -3,12 +3,18 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>EduGuard - Login</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="config.js"></script>
     <style>
+        html,
+        body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         .animate-in {
             animation: fadeIn 0.3s ease-out forwards;
         }
@@ -30,7 +36,7 @@
         @keyframes slideInTop {
             from {
                 opacity: 0;
-                transform: translateY(-20px);
+                transform: translateY(-16px);
             }
 
             to {
@@ -41,88 +47,218 @@
     </style>
 </head>
 
-<body class="bg-gray-50 text-gray-900 font-sans antialiased min-h-[100dvh] flex flex-col">
+<body class="bg-gray-50 text-gray-900 font-sans antialiased min-h-dvh flex flex-col">
     <div id="toast-root"></div>
-    <main class="flex-1 flex items-center justify-center p-3 md:p-4 w-full">
-        <div class="max-w-5xl w-full bg-white rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col md:flex-row border border-gray-100 animate-in slide-in-from-top-5">
-            <div class="md:w-5/12 bg-gradient-to-br from-indigo-600 to-indigo-800 p-6 md:p-12 text-white flex flex-col justify-center relative overflow-hidden">
-                <div class="relative z-10">
-                    <div class="bg-white/20 w-14 h-14 md:w-20 md:h-20 rounded-2xl flex items-center justify-center mb-4 md:mb-8 backdrop-blur-md shadow-inner border border-white/20">
-                        <i data-lucide="shield-alert" class="w-10 h-10 text-white drop-shadow-md"></i>
+
+    <main
+        class="flex-1 flex items-center justify-center w-full px-3 sm:px-6 py-5 sm:py-8 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div
+            class="w-full max-w-lg lg:max-w-5xl bg-white rounded-[1.75rem] sm:rounded-[2.25rem] lg:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col lg:flex-row border border-gray-100 animate-in slide-in-from-top-5">
+
+            <!-- Brand Hero Panel -->
+            <div id="brand-panel"
+                class="lg:w-5/12 bg-gradient-to-br from-orange-500 to-amber-700 p-5 sm:p-8 lg:p-12 text-white flex flex-col justify-center relative overflow-hidden transition-colors duration-300">
+                <div class="relative z-10 flex items-center gap-3.5 sm:gap-4 lg:block">
+                    <div
+                        class="bg-white/20 w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-xl sm:rounded-2xl flex items-center justify-center lg:mb-8 backdrop-blur-md shadow-inner border border-white/20 flex-shrink-0">
+                        <i data-lucide="shield-alert"
+                            class="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 text-white drop-shadow-md"></i>
                     </div>
-                    <h1 class="text-3xl md:text-5xl font-black mb-2 md:mb-4 tracking-tight drop-shadow-sm">EduGuard</h1>
-                    <p class="text-indigo-100 text-sm md:text-lg font-medium leading-relaxed">The secure, AI-powered
-                        examination platform designed for modern education integrity.</p>
+                    <div class="min-w-0">
+                        <h1
+                            class="text-[clamp(1.5rem,4.5vw,3rem)] font-black leading-tight lg:mb-4 tracking-tight drop-shadow-sm">
+                            EduGuard
+                        </h1>
+                        <p id="brand-desc" class="text-white/90 text-xs sm:text-sm lg:text-lg font-medium leading-relaxed">
+                            The secure, AI-powered examination platform designed for modern education integrity.
+                        </p>
+                    </div>
                 </div>
-                <div class="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl"></div>
+                <div class="absolute top-0 right-0 w-64 sm:w-80 h-64 sm:h-80 bg-white/10 rounded-full -mr-28 -mt-28 blur-3xl pointer-events-none">
+                </div>
             </div>
 
-            <div id="auth-panel" class="md:w-7/12 p-5 md:p-14 flex flex-col justify-center bg-white relative">
+            <!-- Auth Form Panel -->
+            <div id="auth-panel"
+                class="lg:w-7/12 p-5 sm:p-8 md:p-10 lg:p-14 flex flex-col justify-center bg-white relative">
             </div>
+
         </div>
     </main>
 
     <script>
         const API_URL = window.API_BASE || "https://eduguard-2xfk.onrender.com/api";
-        let state = { authMode: 'login', authRoleSelection: 'student', isConnecting: false };
+        let state = {
+            authMode: 'login',
+            authRoleSelection: 'student',
+            isConnecting: false,
+            savedId: '',
+            savedName: ''
+        };
 
         function showToast(msg, type = 'success') {
             const t = document.getElementById('toast-root');
-            t.innerHTML = `<div class="fixed top-6 right-6 z-[9999] p-4 rounded-2xl shadow-2xl flex items-center gap-3 animate-in slide-in-from-top-5 duration-300 border border-white/10 ${type === 'error' ? 'bg-red-600' : 'bg-gray-900'} text-white"><span class="font-semibold text-sm tracking-wide">${msg}</span></div>`;
+            t.innerHTML = `<div class="fixed top-4 right-4 sm:top-6 sm:right-6 z-[9999] px-4 py-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-2xl max-w-[calc(100vw-2rem)] flex items-center gap-3 animate-in slide-in-from-top-5 duration-300 border border-white/10 ${type === 'error' ? 'bg-red-600' : 'bg-gray-900'} text-white"><span class="font-semibold text-xs sm:text-sm tracking-wide">${escapeHtml(msg)}</span></div>`;
             setTimeout(() => t.innerHTML = '', 4000);
+        }
+
+        function captureDraftInputs() {
+            const idEl = document.getElementById('auth-id');
+            const nameEl = document.getElementById('auth-name');
+            if (idEl) state.savedId = idEl.value;
+            if (nameEl) state.savedName = nameEl.value;
         }
 
         async function handleAuthSubmit(e) {
             e.preventDefault();
-            const id = document.getElementById('auth-id').value;
+            const id = document.getElementById('auth-id').value.trim();
             const pass = document.getElementById('auth-pass').value;
-            const name = document.getElementById('auth-name') ? document.getElementById('auth-name').value : '';
+            const name = document.getElementById('auth-name') ? document.getElementById('auth-name').value.trim() : '';
 
-            if (!id || !pass || (state.authMode === 'register' && !name)) return showToast("Please fill all fields", "error");
+            captureDraftInputs();
 
-            state.isConnecting = true; updateView();
+            if (!id || !pass || (state.authMode === 'register' && !name)) {
+                return showToast("Please fill all fields", "error");
+            }
+
+            state.isConnecting = true;
+            updateView();
             try {
                 const endpoint = state.authMode === 'login' ? '/login' : '/register';
                 const payload = { role: state.authRoleSelection, id, password: pass, name };
 
-                const res = await fetch(`${API_URL}${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const res = await fetch(`${API_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Authentication failed');
 
                 if (state.authMode === 'register') {
                     showToast("Registration successful! Please log in.");
-                    state.authMode = 'login'; updateView();
+                    state.authMode = 'login';
+                    updateView();
                 } else {
                     sessionStorage.setItem('eduguard_user', JSON.stringify(data.user));
+                    if (data.token) sessionStorage.setItem('eduguard_token', data.token);
                     window.location.href = data.user.role === 'teacher' ? 'teacher-dashboard.html' : 'student-dashboard.html';
                 }
-            } catch (err) { showToast(err.message, "error"); }
-            finally { state.isConnecting = false; updateView(); }
+            } catch (err) {
+                showToast(err.message, "error");
+            } finally {
+                state.isConnecting = false;
+                updateView();
+            }
+        }
+
+        function switchRole(role) {
+            captureDraftInputs();
+            state.authRoleSelection = role;
+            updateView();
+        }
+
+        function switchMode(mode) {
+            captureDraftInputs();
+            state.authMode = mode;
+            updateView();
         }
 
         function updateView() {
+            const isTeacher = state.authRoleSelection === 'teacher';
+
+            // Update left hero panel gradient subtly to match Student (Orange) vs Teacher (Indigo)
+            const brandPanel = document.getElementById('brand-panel');
+            if (brandPanel) {
+                brandPanel.className = `lg:w-5/12 bg-gradient-to-br ${isTeacher ? 'from-indigo-600 to-indigo-800' : 'from-orange-500 to-amber-700'} p-5 sm:p-8 lg:p-12 text-white flex flex-col justify-center relative overflow-hidden transition-colors duration-300`;
+            }
+
+            const inputFocusClass = isTeacher
+                ? 'focus:ring-indigo-100 focus:border-indigo-400'
+                : 'focus:ring-orange-100 focus:border-orange-400';
+
+            const submitBtnClass = isTeacher
+                ? 'bg-indigo-600 hover:bg-indigo-700'
+                : 'bg-orange-600 hover:bg-orange-700';
+
+            const linkClass = isTeacher ? 'text-indigo-600' : 'text-orange-600';
+
+            const subtitleText = state.authMode === 'login'
+                ? (isTeacher ? 'Sign in to manage assessments & view reports.' : 'Enter student credentials to take assessments.')
+                : (isTeacher ? 'Create a faculty account to design exams.' : 'Create a student account to get started.');
+
             document.getElementById('auth-panel').innerHTML = `
-                <div class="flex bg-gray-100 p-1.5 rounded-2xl mb-8">
-                    <button onclick="state.authRoleSelection='student'; updateView();" class="flex-1 py-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 ${state.authRoleSelection === 'student' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}"><i data-lucide="graduation-cap" class="w-[18px] h-[18px]"></i> Student</button>
-                    <button onclick="state.authRoleSelection='teacher'; updateView();" class="flex-1 py-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 ${state.authRoleSelection === 'teacher' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}"><i data-lucide="user" class="w-[18px] h-[18px]"></i> Teacher</button>
+                <!-- Role Switcher -->
+                <div class="flex bg-gray-100 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl mb-5 sm:mb-6">
+                    <button type="button" onclick="switchRole('student')"
+                        class="flex-1 py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2 ${!isTeacher ? 'bg-white text-orange-600 shadow-sm ring-1 ring-orange-100' : 'text-gray-500 hover:text-gray-700'}">
+                        <i data-lucide="graduation-cap" class="w-4 h-4 sm:w-[18px] sm:h-[18px] flex-shrink-0"></i>
+                        <span>Student</span>
+                    </button>
+                    <button type="button" onclick="switchRole('teacher')"
+                        class="flex-1 py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2 ${isTeacher ? 'bg-white text-indigo-600 shadow-sm ring-1 ring-indigo-100' : 'text-gray-500 hover:text-gray-700'}">
+                        <i data-lucide="briefcase" class="w-4 h-4 sm:w-[18px] sm:h-[18px] flex-shrink-0"></i>
+                        <span>Teacher</span>
+                    </button>
                 </div>
-                <h2 class="text-3xl font-black text-gray-900 mb-2 tracking-tight">${state.authMode === 'login' ? 'Welcome Back' : 'Create Account'}</h2>
-                <p class="text-gray-500 mb-8 font-medium">${state.authMode === 'login' ? 'Enter credentials to access portal.' : 'Register to get started.'}</p>
-                <form onsubmit="handleAuthSubmit(event)" class="space-y-5">
+
+                <!-- Subtle Active Portal Badge -->
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg border w-max mb-3 ${isTeacher ? 'bg-indigo-50/70 border-indigo-100 text-indigo-700' : 'bg-orange-50/70 border-orange-100 text-orange-700'}">
+                    <span class="w-2 h-2 rounded-full animate-pulse ${isTeacher ? 'bg-indigo-500' : 'bg-orange-500'}"></span>
+                    <span class="text-[10px] font-black uppercase tracking-widest">
+                        ${isTeacher ? 'Teacher Portal' : 'Student Portal'}
+                    </span>
+                </div>
+
+                <h2 class="text-[clamp(1.375rem,4vw,1.875rem)] font-black text-gray-900 mb-1.5 tracking-tight">
+                    ${state.authMode === 'login' ? (isTeacher ? 'Teacher Sign In' : 'Student Sign In') : (isTeacher ? 'Teacher Registration' : 'Student Registration')}
+                </h2>
+                <p class="text-xs sm:text-sm lg:text-base text-gray-500 mb-6 sm:mb-7 font-medium">
+                    ${subtitleText}
+                </p>
+
+                <form onsubmit="handleAuthSubmit(event)" class="space-y-4 sm:space-y-5">
                     ${state.authMode === 'register' ? `
-                        <div><label class="block text-xs font-black text-gray-400 uppercase mb-2 tracking-widest pl-1">Full Name</label>
-                        <input id="auth-name" type="text" required class="w-full px-4 py-4 border-2 rounded-2xl outline-none focus:ring-4 focus:ring-indigo-100 bg-gray-50 border-gray-100 focus:border-indigo-400 font-bold text-gray-800" /></div>
+                        <div>
+                            <label for="auth-name" class="block text-[11px] sm:text-xs font-black text-gray-400 uppercase mb-1.5 sm:mb-2 tracking-widest pl-1">Full Name</label>
+                            <input id="auth-name" type="text" required autocomplete="name" value="${escapeHtml(state.savedName)}"
+                                placeholder="${isTeacher ? 'e.g. Prof. Sharma' : 'e.g. Aarav Patel'}"
+                                class="w-full px-3.5 sm:px-4 py-3.5 sm:py-4 border-2 rounded-xl sm:rounded-2xl outline-none focus:ring-4 bg-gray-50 border-gray-100 focus:bg-white ${inputFocusClass} font-bold text-base text-gray-800 transition-all" />
+                        </div>
                     ` : ''}
-                    <div><label class="block text-xs font-black text-gray-400 uppercase mb-2 tracking-widest pl-1">${state.authRoleSelection === 'teacher' ? 'Teacher ID' : 'Student ID'}</label>
-                    <input id="auth-id" type="text" required class="w-full px-4 py-4 border-2 rounded-2xl outline-none focus:ring-4 focus:ring-indigo-100 bg-gray-50 border-gray-100 focus:border-indigo-400 font-bold text-gray-800" /></div>
-                    <div><label class="block text-xs font-black text-gray-400 uppercase mb-2 tracking-widest pl-1">Password</label>
-                    <input id="auth-pass" type="password" required class="w-full px-4 py-4 border-2 rounded-2xl outline-none focus:ring-4 focus:ring-indigo-100 bg-gray-50 border-gray-100 focus:border-indigo-400 font-bold text-gray-800" /></div>
-                    <button type="submit" ${state.isConnecting ? 'disabled' : ''} class="w-full mt-4 bg-indigo-600 text-white py-4 rounded-2xl font-black tracking-widest uppercase text-sm hover:bg-indigo-700 transition-all shadow-lg active:scale-[0.98] disabled:opacity-70">${state.isConnecting ? 'CONNECTING...' : (state.authMode === 'login' ? 'SIGN IN' : 'REGISTER')}</button>
+                    <div>
+                        <label for="auth-id" class="block text-[11px] sm:text-xs font-black text-gray-400 uppercase mb-1.5 sm:mb-2 tracking-widest pl-1">
+                            ${isTeacher ? 'Teacher ID' : 'Student ID'}
+                        </label>
+                        <input id="auth-id" type="text" required autocomplete="username" value="${escapeHtml(state.savedId)}"
+                            placeholder="${isTeacher ? 'Enter faculty ID' : 'Enter student roll / ID'}"
+                            class="w-full px-3.5 sm:px-4 py-3.5 sm:py-4 border-2 rounded-xl sm:rounded-2xl outline-none focus:ring-4 bg-gray-50 border-gray-100 focus:bg-white ${inputFocusClass} font-bold text-base text-gray-800 transition-all" />
+                    </div>
+                    <div>
+                        <label for="auth-pass" class="block text-[11px] sm:text-xs font-black text-gray-400 uppercase mb-1.5 sm:mb-2 tracking-widest pl-1">Password</label>
+                        <input id="auth-pass" type="password" required autocomplete="${state.authMode === 'login' ? 'current-password' : 'new-password'}"
+                            placeholder="••••••••"
+                            class="w-full px-3.5 sm:px-4 py-3.5 sm:py-4 border-2 rounded-xl sm:rounded-2xl outline-none focus:ring-4 bg-gray-50 border-gray-100 focus:bg-white ${inputFocusClass} font-bold text-base text-gray-800 transition-all" />
+                    </div>
+                    <button type="submit" ${state.isConnecting ? 'disabled' : ''}
+                        class="w-full mt-2 sm:mt-4 ${submitBtnClass} text-white py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-black tracking-widest uppercase text-xs sm:text-sm transition-all shadow-lg active:scale-[0.98] disabled:opacity-70">
+                        ${state.isConnecting ? 'CONNECTING...' : (state.authMode === 'login' ? (isTeacher ? 'SIGN IN AS TEACHER' : 'SIGN IN AS STUDENT') : (isTeacher ? 'REGISTER TEACHER' : 'REGISTER STUDENT'))}
+                    </button>
                 </form>
-                <div class="mt-8 text-center"><p class="text-gray-500 font-medium">${state.authMode === 'login' ? "Don't have an account? " : "Already have an account? "}<button onclick="state.authMode='${state.authMode === 'login' ? 'register' : 'login'}'; updateView();" class="text-indigo-600 font-black hover:underline">${state.authMode === 'login' ? 'Register Now' : 'Sign In Here'}</button></p></div>
+
+                <div class="mt-6 sm:mt-8 text-center">
+                    <p class="text-xs sm:text-sm lg:text-base text-gray-500 font-medium">
+                        ${state.authMode === 'login' ? "Don't have an account? " : "Already have an account? "}
+                        <button type="button" onclick="switchMode('${state.authMode === 'login' ? 'register' : 'login'}')"
+                            class="${linkClass} font-black hover:underline">
+                            ${state.authMode === 'login' ? 'Register Now' : 'Sign In Here'}
+                        </button>
+                    </p>
+                </div>
             `;
             if (window.lucide) lucide.createIcons();
         }
+
         updateView();
     </script>
 </body>

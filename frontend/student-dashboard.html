@@ -3,82 +3,81 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Student Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="config.js"></script>
-    
 </head>
 
-<body class="bg-gray-50 text-gray-900 font-sans antialiased overflow-hidden h-screen flex">
+<body class="bg-gray-50 text-gray-900 font-sans antialiased overflow-hidden h-dvh flex">
     <div id="toast-root"></div>
 
-    <!-- Sidebar -->
+    <!-- Sidebar (Floating Pill Bar < 1024px | Fixed Left Sidebar >= 1024px) -->
     <div id="sidebar" onclick="handleSidebarClick(event)"
-        class="fixed bottom-4 left-4 right-4 max-w-md mx-auto md:max-w-none md:mx-0 md:bottom-0 md:left-0 md:right-0 h-16 md:h-screen bg-white/95 backdrop-blur-md md:bg-white border border-gray-200/80 md:border-t-0 md:border-b-0 md:border-l-0 md:border-r md:border-gray-100 rounded-full md:rounded-none shadow-2xl md:shadow-none px-2 md:px-0 flex flex-row md:flex-col justify-around md:justify-start pt-0 md:pt-6 z-[100] md:z-50 overflow-visible md:overflow-y-auto flex-shrink-0 w-auto md:w-72 transition-all duration-300 md:relative">        
+        class="fixed bottom-4 left-4 right-4 max-w-md mx-auto lg:max-w-none lg:mx-0 lg:bottom-0 lg:left-0 lg:right-0 h-16 lg:h-dvh bg-white/95 backdrop-blur-md lg:bg-white border border-gray-200/80 lg:border-t-0 lg:border-b-0 lg:border-l-0 lg:border-r lg:border-gray-100 rounded-full lg:rounded-none shadow-2xl lg:shadow-none px-2 lg:px-0 flex flex-row lg:flex-col justify-around lg:justify-start pt-0 lg:pt-6 z-[100] lg:z-50 overflow-visible lg:overflow-y-auto flex-shrink-0 w-auto lg:w-72 transition-all duration-300 lg:relative">
 
-
-        <div onclick="toggleSidebar(event)" class="logo-container hidden md:flex cursor-pointer mb-10 px-8 w-full pt-2 flex-col items-start">
-            <h1 class="text-3xl font-black text-indigo-600 flex items-center justify-start gap-3">
-                <i data-lucide="shield-alert" class="w-8 h-8 flex-shrink-0 text-indigo-600"></i>
-                <span class="hidden md:inline-block">EduGuard</span>
+        <div onclick="toggleSidebar(event)" class="logo-container hidden lg:flex cursor-pointer mb-10 px-8 w-full pt-2 flex-col items-start">
+            <h1 class="text-3xl font-black text-orange-600 flex items-center justify-start gap-3">
+                <i data-lucide="shield-alert" class="w-8 h-8 flex-shrink-0 text-orange-600"></i>
+                <span class="hidden lg:inline-block">EduGuard</span>
             </h1>
-            <div class="hidden-compact flex items-center gap-2 mt-4 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100 w-max">
+            <div class="hidden-compact flex items-center gap-2 mt-4 bg-orange-50/70 px-3 py-1.5 rounded-lg border border-orange-100 w-max">
                 <div class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></div>
-                <p class="text-[10px] text-gray-600 uppercase tracking-widest font-black">STUDENT MODE</p>
+                <p class="text-[10px] text-orange-800 uppercase tracking-widest font-black">STUDENT MODE</p>
             </div>
         </div>
 
-        <div class="nav-container contents md:flex md:flex-col md:gap-3 md:px-6 w-full md:items-stretch">
+        <div class="nav-container contents lg:flex lg:flex-col lg:gap-3 lg:px-6 w-full lg:items-stretch">
             <button onclick="sidebarNavigate('student-dashboard.html')"
-                class="flex flex-col md:flex-row items-center justify-center md:justify-start gap-0.5 md:gap-4 px-4 py-1.5 md:px-5 md:py-3.5 rounded-full md:rounded-2xl w-auto md:w-full transition-all text-orange-700 bg-orange-50/80 font-black shadow-sm border border-orange-100"
+                class="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-0.5 lg:gap-4 px-4 py-1.5 lg:px-5 lg:py-3.5 rounded-full lg:rounded-2xl w-auto lg:w-full transition-all text-orange-700 bg-orange-50/80 font-black shadow-sm border border-orange-100"
                 title="Assessments">
-                <i data-lucide="book-open" class="w-[20px] h-[20px] md:w-[22px] md:h-[22px] flex-shrink-0"></i>
-                <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-0.5 md:mt-0">Assessments</span>
+                <i data-lucide="book-open" class="w-[20px] h-[20px] lg:w-[22px] lg:h-[22px] flex-shrink-0"></i>
+                <span class="text-[10px] lg:text-sm tracking-wide block lg:inline-block mt-0.5 lg:mt-0">Assessments</span>
             </button>
             <button onclick="sidebarNavigate('student-results.html')"
-                class="flex flex-col md:flex-row items-center justify-center md:justify-start gap-0.5 md:gap-4 px-4 py-1.5 md:px-5 md:py-3.5 rounded-full md:rounded-2xl w-auto md:w-full transition-all text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-bold"
+                class="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-0.5 lg:gap-4 px-4 py-1.5 lg:px-5 lg:py-3.5 rounded-full lg:rounded-2xl w-auto lg:w-full transition-all text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-bold"
                 title="My History">
-                <i data-lucide="history" class="w-[20px] h-[20px] md:w-[22px] md:h-[22px] flex-shrink-0"></i>
-                <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-0.5 md:mt-0">My History</span>
+                <i data-lucide="history" class="w-[20px] h-[20px] lg:w-[22px] lg:h-[22px] flex-shrink-0"></i>
+                <span class="text-[10px] lg:text-sm tracking-wide block lg:inline-block mt-0.5 lg:mt-0">My History</span>
             </button>
         </div>
 
         <!-- Profile & Sign Out Bottom Section -->
-        <div class="bottom-container contents md:flex md:mt-auto md:pb-10 w-full md:px-8 md:flex-col md:gap-4 md:items-stretch">
+        <div class="bottom-container contents lg:flex lg:mt-auto lg:pb-10 w-full lg:px-8 lg:flex-col lg:gap-4 lg:items-stretch">
 
-            <div class="hidden md:flex flex-col gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100 shadow-sm w-full items-stretch">
-                <div class="profile-box flex items-center gap-3 overflow-hidden justify-center md:justify-start">
+            <div class="hidden lg:flex flex-col gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100 shadow-sm w-full items-stretch">
+                <div class="profile-box flex items-center gap-3 overflow-hidden justify-center lg:justify-start">
                     <div id="profile-avatar" onclick="sidebarNavigate('profile.html')"
-                        class="w-10 h-10 bg-indigo-100 text-indigo-700 rounded-xl flex items-center justify-center font-black flex-shrink-0 text-lg border border-indigo-200 cursor-pointer md:cursor-default"
+                        class="w-10 h-10 bg-orange-100 text-orange-700 rounded-xl flex items-center justify-center font-black flex-shrink-0 text-lg border border-orange-200 cursor-pointer lg:cursor-default"
                         title="View Profile">
                         U
                     </div>
                     <div class="flex-1 overflow-hidden hidden-compact">
                         <p id="profile-name-sidebar" class="font-black text-sm text-gray-900 truncate leading-tight">
                             Loading...</p>
-                        <p class="text-[10px] text-gray-500 font-bold tracking-widest uppercase truncate mt-0.5">Student
+                        <p class="text-[10px] text-orange-600 font-bold tracking-widest uppercase truncate mt-0.5">Student
                         </p>
                     </div>
                 </div>
                 <button onclick="sidebarNavigate('profile.html')"
-                    class="hidden md:block w-full py-2.5 bg-white border border-gray-200 text-xs font-black tracking-widest uppercase text-gray-600 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50 transition-all rounded-xl shadow-sm active:scale-95">
+                    class="hidden lg:block w-full py-2.5 bg-white border border-gray-200 text-xs font-black tracking-widest uppercase text-gray-600 hover:border-orange-300 hover:text-orange-600 hover:bg-orange-50 transition-all rounded-xl shadow-sm active:scale-95">
                     View Profile
                 </button>
             </div>
 
             <button onclick="sidebarNavigate('profile.html')"
-            class="md:hidden flex flex-col items-center justify-center gap-0.5 px-4 py-1.5 rounded-full w-auto transition-all text-gray-500 hover:text-indigo-600 font-bold"
-            title="Profile">
-            <i data-lucide="user" class="w-[20px] h-[20px] flex-shrink-0"></i>
-            <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-0.5 md:mt-0">Profile</span>
+                class="lg:hidden flex flex-col items-center justify-center gap-0.5 px-4 py-1.5 rounded-full w-auto transition-all text-gray-500 hover:text-orange-600 font-bold"
+                title="Profile">
+                <i data-lucide="user" class="w-[20px] h-[20px] flex-shrink-0"></i>
+                <span class="text-[10px] lg:text-sm tracking-wide block lg:inline-block mt-0.5 lg:mt-0">Profile</span>
             </button>
+
             <button onclick="logout(); event.stopPropagation();"
-                class="hidden md:flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 p-2 md:px-4 md:py-3 text-gray-500 hover:text-red-600 md:hover:bg-red-50 border border-transparent md:hover:border-red-100 rounded-xl transition-all font-bold w-auto md:w-full group"
+                class="hidden lg:flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 p-2 lg:px-4 lg:py-3 text-gray-500 hover:text-red-600 lg:hover:bg-red-50 border border-transparent lg:hover:border-red-100 rounded-xl transition-all font-bold w-auto lg:w-full group"
                 title="Sign Out">
                 <i data-lucide="log-out" class="w-5 h-5 flex-shrink-0 group-hover:-translate-x-1 transition-transform"></i>
-                <span class="hidden md:inline-block">Sign Out</span>
+                <span class="hidden lg:inline-block">Sign Out</span>
             </button>
         </div>
     </div>
@@ -87,45 +86,66 @@
     <div id="sidebar-overlay" onclick="collapseSidebar()"></div>
 
     <!-- Main Content -->
-    <main class="flex-1 relative h-screen overflow-y-auto w-full p-4 md:p-10 pb-28 md:pb-8 max-w-7xl mx-auto">        <header
-            class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 md:gap-6 bg-gradient-to-br from-indigo-600 to-indigo-900 p-5 md:p-10 rounded-[1.5rem] md:rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden mb-6 md:mb-8">
-            <div class="relative z-10 flex-1 w-full">
-                <div class="flex items-center justify-between mb-2 md:mb-3">
+    <main class="flex-1 relative h-dvh overflow-y-auto w-full px-4 py-5 sm:p-6 md:p-8 lg:p-10 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 transition-transform duration-200 ease-out">
+        <div class="w-full max-w-7xl mx-auto">
+
+            <!-- Fluid Hero Banner (Warm Orange/Amber Student Theme) -->
+            <header
+                class="flex items-start justify-between gap-3 sm:gap-6 bg-gradient-to-br from-orange-500 via-orange-600 to-amber-700 p-5 sm:p-8 lg:p-10 rounded-[1.5rem] sm:rounded-[2rem] lg:rounded-[2.5rem] text-white shadow-2xl shadow-orange-500/15 relative overflow-hidden mb-6 sm:mb-8">
+                <div class="relative z-10 min-w-0 flex-1">
                     <p
-                        class="text-indigo-300 font-black tracking-[0.2em] text-[10px] uppercase bg-white/10 w-fit px-3 py-1 rounded-full border border-white/20">
-                        Student Portal</p>
-                    <!-- Mobile Refresh in Right Corner -->
-                    <button onclick="fetchExams()"
-                        class="md:hidden p-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 rounded-xl text-white transition-all active:scale-95 shadow-lg flex items-center justify-center"
-                        title="Refresh Assessments">
-                        <i data-lucide="refresh-ccw" class="w-5 h-5"></i>
+                        class="text-orange-100 font-black tracking-[0.2em] text-[10px] uppercase bg-white/15 w-fit px-3 py-1 rounded-full border border-white/25 mb-2.5 sm:mb-3">
+                        Student Portal
+                    </p>
+                    <h2 id="greet-name"
+                        class="text-[clamp(1.375rem,4.5vw,3rem)] font-black tracking-tight leading-tight mb-1.5 sm:mb-2.5 break-words">
+                        Hello
+                    </h2>
+                    <p class="text-orange-100 font-medium text-xs sm:text-base lg:text-xl">
+                        Ready to test your knowledge?
+                    </p>
+                </div>
+
+                <div class="relative z-10 flex-shrink-0">
+                    <button onclick="fetchExams()" id="refresh-btn"
+                        class="p-2.5 sm:p-3.5 lg:p-4 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 rounded-xl sm:rounded-2xl text-white transition-all active:scale-95 shadow-lg flex items-center justify-center"
+                        title="Refresh Assessments"
+                        aria-label="Refresh Assessments">
+                        <div id="refresh-icon-wrapper" class="transition-transform duration-500">
+                            <i data-lucide="refresh-ccw" class="w-5 h-5 lg:w-6 lg:h-6"></i>
+                        </div>
                     </button>
                 </div>
-                <h2 id="greet-name" class="text-2xl md:text-4xl lg:text-5xl font-black tracking-tight mb-2 md:mb-3">Hello</h2>
-                <p class="text-indigo-100 font-medium text-base md:text-lg lg:text-xl">Ready to test your knowledge?</p>
-            </div>
 
-            <div class="relative z-10 md:self-start hidden md:block">
-                <button onclick="fetchExams()" id="refresh-btn"
-                    class="p-4 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 rounded-2xl text-white transition-all active:scale-95 shadow-lg flex items-center justify-center"
-                    title="Refresh Assessments">
-                    <div id="refresh-icon-wrapper" class="transition-transform duration-500">
-                        <i data-lucide="refresh-ccw" class="w-6 h-6"></i>
-                    </div>
-                </button>
-            </div>
+                <div class="absolute top-0 right-0 w-64 sm:w-80 h-64 sm:h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none"></div>
+            </header>
 
-            <div class="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl"></div>
-        </header>
+            <!-- Section Heading -->
+            <h3 class="font-black text-[clamp(1.125rem,3vw,1.5rem)] text-gray-800 mb-4 sm:mb-6 lg:mb-8 flex items-center gap-2.5 sm:gap-3 tracking-tight">
+                <div class="p-2 bg-orange-100 text-orange-600 rounded-xl flex-shrink-0">
+                    <i data-lucide="book-open" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                </div>
+                <span class="truncate">Available Assessments</span>
+            </h3>
 
-        <h3 class="font-black text-xl md:text-2xl text-gray-800 mb-6 md:mb-8 flex items-center gap-3 tracking-tight">
-            <div class="p-2 bg-indigo-100 text-indigo-600 rounded-xl"><i data-lucide="book-open" class="w-6 h-6"></i>
-            </div> Available Assessments
-        </h3>
-        <div id="exam-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            <!-- Fluid Auto-Fit Assessment Cards Grid -->
+            <div id="exam-grid" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-4 sm:gap-6 lg:gap-8"></div>
+
+        </div>
     </main>
 
     <script>
+        function showToast(msg, type = 'success') {
+            const toastRoot = document.getElementById('toast-root');
+            if (toastRoot) {
+                const bg = type === 'error' ? 'bg-red-600' : 'bg-gray-900';
+                toastRoot.innerHTML = `<div class="fixed top-4 right-4 sm:top-6 sm:right-6 z-[10001] px-4 py-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-2xl max-w-[calc(100vw-2rem)] ${bg} text-white text-xs sm:text-sm font-bold">${escapeHtml(msg)}</div>`;
+                setTimeout(() => toastRoot.innerHTML = '', 3200);
+            } else {
+                alert(msg);
+            }
+        }
+
         function toggleSidebar(e) {
             if (e) e.stopPropagation();
             const sidebar = document.getElementById('sidebar');
@@ -141,7 +161,7 @@
                 window.location.href = url;
             } catch (e) {
                 console.warn(`Navigation to ${url} blocked by preview sandbox.`);
-                showToast(`Navigation to ${url} blocked in preview. Please run locally.`);
+                showToast(`Navigation to ${url} blocked in preview. Please run locally.`, 'error');
             }
         }
 
@@ -153,8 +173,6 @@
             sessionStorage.clear();
             safeNavigate('index.html');
         }
-
-        
 
         function formatDate(dateString) {
             if (!dateString) return "";
@@ -186,7 +204,6 @@
             const refreshBtn = document.getElementById('refresh-btn');
             const iconWrapper = document.getElementById('refresh-icon-wrapper');
 
-            // Disable button and add rotation class
             if (refreshBtn) refreshBtn.disabled = true;
             if (iconWrapper) iconWrapper.classList.add('animate-spin');
 
@@ -197,15 +214,11 @@
                 const allExams = await res.json();
                 const now = new Date();
 
-                // Robust filtering logic
                 availableExams = allExams.filter(e => {
-                    // Only show published exams
                     if (e.status !== 'Published') return false;
 
                     const isExpired = e.validUntil && (new Date(e.validUntil) < now);
 
-                    // ONLY hide if the teacher explicitly marked it as hidden (false)
-                    // If undefined (older exams), default is to keep it visible
                     if (isExpired && (e.showExpiredToStudents === false || String(e.showExpiredToStudents) === 'false')) {
                         return false;
                     }
@@ -213,35 +226,40 @@
                     return true;
                 });
 
-                document.getElementById('exam-grid').innerHTML = availableExams.length === 0 ? `<p class="col-span-full p-10 text-gray-500 font-bold">No active assessments available.</p>` : availableExams.map(e => {
-                    const isExpired = e.validUntil && (new Date(e.validUntil) < now);
+                document.getElementById('exam-grid').innerHTML = availableExams.length === 0
+                    ? `<div class="col-span-full bg-white rounded-2xl border border-gray-100 p-8 sm:p-10 text-center text-gray-500 text-sm sm:text-base font-bold">No active assessments available.</div>`
+                    : availableExams.map(e => {
+                        const isExpired = e.validUntil && (new Date(e.validUntil) < now);
 
-                    return `
-                    <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col h-full group ${isExpired ? 'opacity-80 grayscale-[30%]' : ''}">
-                        <h4 class="font-black text-2xl text-gray-900 mb-3 leading-tight flex-1">${escapeHtml(e.title)}</h4>
-                        <div class="space-y-3 mb-8">
-                            <p class="text-sm font-bold text-gray-500 flex items-center gap-2 bg-gray-50 w-fit px-3 py-1.5 rounded-lg border border-gray-100"><i data-lucide="timer" class="w-4 h-4 text-gray-400"></i> ${e.duration} Minutes</p>
-                            ${e.validUntil ? `
-                                <p class="text-xs font-bold ${isExpired ? 'text-red-700 bg-red-50 border-red-200' : 'text-orange-700 bg-orange-50 border-orange-200'} flex items-center gap-2 w-fit px-3 py-1.5 rounded-lg border shadow-sm">
-                                    <i data-lucide="${isExpired ? 'alert-circle' : 'calendar'}" class="w-3.5 h-3.5"></i> ${isExpired ? 'Expired:' : 'Due:'} ${formatDate(e.validUntil)}
+                        return `
+                        <div class="bg-white p-5 sm:p-6 lg:p-8 rounded-[1.5rem] lg:rounded-[2rem] border border-gray-100 hover:border-orange-200 shadow-sm hover:shadow-md transition-all flex flex-col h-full group ${isExpired ? 'opacity-80 grayscale-[30%]' : ''}">
+                            <h4 class="font-black text-lg sm:text-xl lg:text-2xl text-gray-900 mb-3 leading-snug break-words flex-1">${escapeHtml(e.title)}</h4>
+                            <div class="space-y-2.5 sm:space-y-3 mb-6 sm:mb-8">
+                                <p class="text-xs sm:text-sm font-bold text-gray-500 flex items-center gap-2 bg-gray-50 w-fit max-w-full px-3 py-1.5 rounded-lg border border-gray-100">
+                                    <i data-lucide="timer" class="w-4 h-4 text-orange-500 flex-shrink-0"></i>
+                                    <span>${e.duration} Minutes</span>
                                 </p>
-                            ` : ''}
+                                ${e.validUntil ? `
+                                    <p class="text-[11px] sm:text-xs font-bold ${isExpired ? 'text-red-700 bg-red-50 border-red-200' : 'text-orange-700 bg-orange-50 border-orange-200'} flex items-center gap-2 w-fit max-w-full px-3 py-1.5 rounded-lg border shadow-sm">
+                                        <i data-lucide="${isExpired ? 'alert-circle' : 'calendar'}" class="w-3.5 h-3.5 flex-shrink-0"></i>
+                                        <span class="truncate">${isExpired ? 'Expired:' : 'Due:'} ${formatDate(e.validUntil)}</span>
+                                    </p>
+                                ` : ''}
+                            </div>
+                            <button onclick="${isExpired ? `showToast('This exam has been expired.', 'error')` : `startExam('${e._id}')`}"
+                                class="w-full py-3.5 sm:py-4 ${isExpired ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : 'bg-gray-900 text-white hover:bg-orange-600 active:scale-[0.98]'} rounded-xl sm:rounded-2xl font-black tracking-widest uppercase text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
+                                ${isExpired ? `<i data-lucide="lock" class="w-4 h-4 flex-shrink-0"></i><span>Expired</span>` : `<span>Start Now</span>`}
+                            </button>
                         </div>
-                        <button onclick="${isExpired ? `showToast('This exam has been expired.', 'error')` : `startExam('${e._id}')`}" class="w-full py-4 ${isExpired ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : 'bg-gray-900 text-white hover:bg-indigo-600 active:scale-95'} rounded-2xl font-black tracking-widest uppercase text-sm transition-all flex items-center justify-center gap-2">
-                            ${isExpired ? `<i data-lucide="lock" class="w-4 h-4"></i> Expired` : `Start Now`}
-                        </button>
-                    </div>
-                `}).join('');
+                    `}).join('');
 
                 lucide.createIcons();
 
             } catch (error) {
                 showToast("Failed to fetch exams. Is the server running?", "error");
                 console.error(error);
-                // Clear the grid to avoid showing stale data on error
-                document.getElementById('exam-grid').innerHTML = `<p class="col-span-full p-10 text-red-500 font-bold text-center">Unable to load assessments. Please try again later.</p>`;
+                document.getElementById('exam-grid').innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-red-100 p-8 sm:p-10 text-red-500 text-sm sm:text-base font-bold text-center">Unable to load assessments. Please try again later.</div>`;
             } finally {
-                // Remove the rotation class safely without timeouts to prevent getting stuck
                 if (iconWrapper) iconWrapper.classList.remove('animate-spin');
                 if (refreshBtn) refreshBtn.disabled = false;
             }
@@ -260,18 +278,13 @@
 
             sessionStorage.setItem('active_exam_id', id);
 
-            // Open in a new popup window without navigation controls
             const windowFeatures = "menubar=no,location=no,resizable=yes,scrollbars=yes,status=no,toolbar=no,width=" + screen.width + ",height=" + screen.height;
             window.open('student-exam.html', '_blank', windowFeatures);
 
-            // Optional: Show a message on the dashboard that the exam is running in a popup
             showToast("Exam started in a new secure window.", "success");
         }
 
-        // Initialize static icons immediately on page load
         lucide.createIcons();
-
-        // Fetch dynamic data
         fetchExams();
     </script>
 </body>

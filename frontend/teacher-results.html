@@ -3,56 +3,57 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Teacher Results</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="config.js"></script>
-    
 </head>
 
-<body class="bg-gray-50 text-gray-900 font-sans antialiased overflow-hidden h-screen flex">
+<body class="bg-gray-50 text-gray-900 font-sans antialiased overflow-hidden h-dvh flex">
     <div id="toast-root"></div>
 
-    <!-- Student Detail Modal ... -->
-    <div id="detail-modal"
-        class="hidden fixed inset-0 z-[100] bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
-        <div class="bg-white rounded-[1.5rem] md:rounded-[2rem] shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden transform scale-95 transition-transform duration-300"
+    <!-- Student Detail Modal -->
+    <div id="detail-modal" onclick="if(event.target === this) closeModal()"
+        class="hidden fixed inset-0 z-[10000] bg-gray-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-[1.5rem] md:rounded-[2rem] shadow-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden transform scale-95 transition-transform duration-300"
             id="detail-modal-content">
             <!-- Modal Header -->
-            <div
-                class="p-6 md:p-8 border-b border-gray-100 flex justify-between items-start md:items-center bg-gray-50/50">
-                <div>
-                    <h3 class="text-xl md:text-2xl lg:text-3xl font-black text-gray-900 tracking-tight" id="modal-student-name">
+            <div class="p-4 sm:p-6 md:p-8 border-b border-gray-100 flex justify-between items-start gap-3 bg-gray-50/50 flex-shrink-0">
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-[clamp(1.125rem,3.5vw,1.875rem)] font-black text-gray-900 tracking-tight break-words" id="modal-student-name">
                         Student Name</h3>
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mt-2">
-                        <p class="text-sm font-bold text-gray-500 uppercase tracking-widest" id="modal-student-id">ID:
-                            12345</p>
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3 mt-2">
+                        <p class="text-xs sm:text-sm font-bold text-gray-500 uppercase tracking-widest break-all" id="modal-student-id">
+                            ID: 12345</p>
                         <span class="hidden sm:inline text-gray-300">•</span>
-                        <p
-                            class="text-xs font-bold text-gray-500 flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-md shadow-sm w-fit">
-                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i> <span id="modal-date-text">Unknown
-                                Date</span>
+                        <p class="text-[11px] sm:text-xs font-bold text-gray-500 flex items-center gap-1.5 bg-white border border-gray-200 px-2.5 py-1 rounded-md shadow-sm w-fit">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 flex-shrink-0"></i>
+                            <span id="modal-date-text">Unknown Date</span>
                         </p>
                     </div>
                 </div>
                 <button onclick="closeModal()"
-                    class="p-3 bg-white rounded-xl border border-gray-200 text-gray-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200 shadow-sm transition-all active:scale-95 flex-shrink-0"><i
-                        data-lucide="x" class="w-6 h-6"></i></button>
+                    class="p-2.5 sm:p-3 bg-white rounded-xl border border-gray-200 text-gray-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200 shadow-sm transition-all active:scale-95 flex-shrink-0"
+                    aria-label="Close modal">
+                    <i data-lucide="x" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                </button>
             </div>
 
             <!-- Modal Body -->
-            <div class="p-6 md:p-8 overflow-y-auto flex-1 bg-white">
-                <!-- Stats Grid -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 md:gap-4 mb-6 md:mb-8" id="modal-stats-grid">
+            <div class="p-4 sm:p-6 md:p-8 overflow-y-auto flex-1 bg-white">
+                <!-- Fluid Auto-Fit Stats Grid (2 cols on tiny phones -> 3 cols -> 5 cols on iPad/Desktop) -->
+                <div class="grid grid-cols-[repeat(auto-fit,minmax(105px,1fr))] gap-2.5 sm:gap-3 md:gap-4 mb-6 md:mb-8" id="modal-stats-grid">
                     <!-- Dynamic stats injected here -->
                 </div>
 
                 <!-- Question Breakdown -->
                 <div>
-                    <h4 class="font-black text-gray-900 text-xl mb-6 flex items-center gap-3">
-                        <div class="bg-indigo-100 p-2 rounded-xl text-indigo-600"><i data-lucide="list-checks"
-                                class="w-6 h-6"></i></div> Detailed Analysis
+                    <h4 class="font-black text-gray-900 text-lg sm:text-xl mb-4 sm:mb-6 flex items-center gap-2.5 sm:gap-3">
+                        <div class="bg-indigo-100 p-2 rounded-xl text-indigo-600 flex-shrink-0">
+                            <i data-lucide="list-checks" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                        </div>
+                        <span>Detailed Analysis</span>
                     </h4>
                     <div class="space-y-5" id="modal-q-breakdown">
                         <!-- Dynamic questions injected here -->
@@ -62,16 +63,14 @@
         </div>
     </div>
 
-    <!-- Sidebar -->
+    <!-- Sidebar (Floating Pill Bar < 1024px | Fixed Left Sidebar >= 1024px) -->
     <div id="sidebar" onclick="handleSidebarClick(event)"
-        class="fixed bottom-0 left-0 right-0 h-[4.5rem] md:h-screen bg-white border-t md:border-t-0 md:border-r border-gray-100 flex flex-row md:flex-col justify-around md:justify-start pt-0 md:pt-6 z-[100] md:z-50 overflow-visible md:overflow-y-auto flex-shrink-0 w-full md:w-72 transition-all duration-300 md:relative">
-        
+        class="fixed bottom-4 left-4 right-4 max-w-md mx-auto lg:max-w-none lg:mx-0 lg:bottom-0 lg:left-0 lg:right-0 h-16 lg:h-dvh bg-white/95 backdrop-blur-md lg:bg-white border border-gray-200/80 lg:border-t-0 lg:border-b-0 lg:border-l-0 lg:border-r lg:border-gray-100 rounded-full lg:rounded-none shadow-2xl lg:shadow-none px-2 lg:px-0 flex flex-row lg:flex-col justify-around lg:justify-start pt-0 lg:pt-6 z-[100] lg:z-50 overflow-visible lg:overflow-y-auto flex-shrink-0 w-auto lg:w-72 transition-all duration-300 lg:relative">
 
-
-        <div onclick="toggleSidebar(event)" class="logo-container hidden md:flex cursor-pointer mb-10 px-8 w-full pt-2 flex-col items-start">
+        <div onclick="toggleSidebar(event)" class="logo-container hidden lg:flex cursor-pointer mb-10 px-8 w-full pt-2 flex-col items-start">
             <h1 class="text-3xl font-black text-indigo-600 flex items-center justify-start gap-3">
                 <i data-lucide="shield-alert" class="w-8 h-8 flex-shrink-0 text-indigo-600"></i>
-                <span class="hidden md:inline-block">EduGuard</span>
+                <span class="hidden lg:inline-block">EduGuard</span>
             </h1>
             <div class="hidden-compact flex items-center gap-2 mt-4 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100 w-max">
                 <div class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></div>
@@ -79,52 +78,54 @@
             </div>
         </div>
 
-        <div class="nav-container contents md:flex md:flex-col md:gap-3 md:px-6 w-full md:items-stretch">
+        <div class="nav-container contents lg:flex lg:flex-col lg:gap-3 lg:px-6 w-full lg:items-stretch">
             <button onclick="sidebarNavigate('teacher-dashboard.html')"
-                class="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-4 p-2 md:px-5 md:py-3.5 rounded-xl md:rounded-2xl w-auto md:w-full transition-all text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-bold"
+                class="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-0.5 lg:gap-4 px-4 py-1.5 lg:px-5 lg:py-3.5 rounded-full lg:rounded-2xl w-auto lg:w-full transition-all text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-bold"
                 title="Dashboard">
-                <i data-lucide="layout-dashboard" class="w-[22px] h-[22px] flex-shrink-0"></i>
-                <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-1 md:mt-0">Dashboard</span>
+                <i data-lucide="layout-dashboard" class="w-[20px] h-[20px] lg:w-[22px] lg:h-[22px] flex-shrink-0"></i>
+                <span class="text-[10px] lg:text-sm tracking-wide block lg:inline-block mt-0.5 lg:mt-0">Dashboard</span>
             </button>
             <button onclick="sidebarNavigate('create-exam.html')"
-                class="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-4 p-2 md:px-5 md:py-3.5 rounded-xl md:rounded-2xl w-auto md:w-full transition-all text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-bold"
+                class="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-0.5 lg:gap-4 px-4 py-1.5 lg:px-5 lg:py-3.5 rounded-full lg:rounded-2xl w-auto lg:w-full transition-all text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-bold"
                 title="Create Exam">
-                <i data-lucide="plus-circle" class="w-[22px] h-[22px] flex-shrink-0"></i>
-                <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-1 md:mt-0">Create Exam</span>
+                <i data-lucide="plus-circle" class="w-[20px] h-[20px] lg:w-[22px] lg:h-[22px] flex-shrink-0"></i>
+                <span class="text-[10px] lg:text-sm tracking-wide block lg:inline-block mt-0.5 lg:mt-0">Create Exam</span>
             </button>
         </div>
 
         <!-- Profile & Sign Out Bottom Section -->
-        <div class="bottom-container contents md:flex md:mt-auto md:pb-10 w-full md:px-8 md:flex-col md:gap-4 md:items-stretch">
-            
-            <div class="hidden md:flex flex-col gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100 shadow-sm w-full items-stretch">
-                <div class="profile-box flex items-center gap-3 overflow-hidden justify-center md:justify-start">
+        <div class="bottom-container contents lg:flex lg:mt-auto lg:pb-10 w-full lg:px-8 lg:flex-col lg:gap-4 lg:items-stretch">
+
+            <div class="hidden lg:flex flex-col gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100 shadow-sm w-full items-stretch">
+                <div class="profile-box flex items-center gap-3 overflow-hidden justify-center lg:justify-start">
                     <div id="profile-avatar" onclick="sidebarNavigate('profile.html')"
-                        class="w-10 h-10 bg-indigo-100 text-indigo-700 rounded-xl flex items-center justify-center font-black flex-shrink-0 text-lg border border-indigo-200 cursor-pointer md:cursor-default"
+                        class="w-10 h-10 bg-indigo-100 text-indigo-700 rounded-xl flex items-center justify-center font-black flex-shrink-0 text-lg border border-indigo-200 cursor-pointer lg:cursor-default"
                         title="View Profile">
                         U
                     </div>
                     <div class="flex-1 overflow-hidden hidden-compact">
                         <p id="profile-name" class="font-black text-sm text-gray-900 truncate leading-tight">Loading...</p>
-                        <p class="text-[10px] text-gray-500 font-bold tracking-widest uppercase truncate mt-0.5">Teacher
-                        </p>
+                        <p class="text-[10px] text-gray-500 font-bold tracking-widest uppercase truncate mt-0.5">Teacher</p>
                     </div>
                 </div>
                 <button onclick="sidebarNavigate('profile.html')"
-                    class="hidden md:block w-full py-2.5 bg-white border border-gray-200 text-xs font-black tracking-widest uppercase text-gray-600 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50 transition-all rounded-xl shadow-sm active:scale-95">
+                    class="hidden lg:block w-full py-2.5 bg-white border border-gray-200 text-xs font-black tracking-widest uppercase text-gray-600 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50 transition-all rounded-xl shadow-sm active:scale-95">
                     View Profile
                 </button>
             </div>
 
-            <button onclick="sidebarNavigate('profile.html')" class="md:hidden flex flex-col items-center justify-center gap-1 p-2 w-auto transition-all text-gray-500 hover:text-indigo-600 font-bold" title="Profile">
-                <i data-lucide="user" class="w-[22px] h-[22px] flex-shrink-0"></i>
-                <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-1 md:mt-0">Profile</span>
+            <button onclick="sidebarNavigate('profile.html')"
+                class="lg:hidden flex flex-col items-center justify-center gap-0.5 px-4 py-1.5 rounded-full w-auto transition-all text-gray-500 hover:text-indigo-600 font-bold"
+                title="Profile">
+                <i data-lucide="user" class="w-[20px] h-[20px] flex-shrink-0"></i>
+                <span class="text-[10px] lg:text-sm tracking-wide block lg:inline-block mt-0.5 lg:mt-0">Profile</span>
             </button>
+
             <button onclick="logout(); event.stopPropagation();"
-                class="hidden md:flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 p-2 md:px-4 md:py-3 text-gray-500 hover:text-red-600 md:hover:bg-red-50 border border-transparent md:hover:border-red-100 rounded-xl transition-all font-bold w-auto md:w-full group"
+                class="hidden lg:flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 p-2 lg:px-4 lg:py-3 text-gray-500 hover:text-red-600 lg:hover:bg-red-50 border border-transparent lg:hover:border-red-100 rounded-xl transition-all font-bold w-auto lg:w-full group"
                 title="Sign Out">
                 <i data-lucide="log-out" class="w-5 h-5 flex-shrink-0 group-hover:-translate-x-1 transition-transform"></i>
-                <span class="hidden md:inline-block">Sign Out</span>
+                <span class="hidden lg:inline-block">Sign Out</span>
             </button>
         </div>
     </div>
@@ -133,48 +134,75 @@
     <div id="sidebar-overlay" onclick="collapseSidebar()"></div>
 
     <!-- Main Content -->
-    <main class="flex-1 relative h-screen overflow-y-auto w-full p-4 md:p-10 max-w-6xl mx-auto pb-8">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
-            <div class="flex items-center gap-5">
-                <button onclick="safeNavigate('teacher-dashboard.html')"
-                    class="p-4 bg-white border border-gray-200 hover:bg-gray-50 hover:text-indigo-600 rounded-2xl transition-all shadow-sm"><i
-                        data-lucide="chevron-left" class="w-6 h-6"></i></button>
-                <div>
-                    <h2 class="text-2xl md:text-4xl font-black text-gray-900 tracking-tight">Submission Reports</h2>
-                    <p id="total-count"
-                        class="text-sm font-bold text-gray-500 mt-2 uppercase tracking-widest bg-gray-100 px-3 py-1 rounded-md w-fit border border-gray-200">
-                        Loading...</p>
+    <main class="flex-1 relative h-dvh overflow-y-auto w-full px-4 py-5 sm:p-6 md:p-8 lg:p-10 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 transition-transform duration-200 ease-out">
+        <div class="w-full max-w-6xl mx-auto">
+
+            <!-- Fluid Header -->
+            <div class="flex items-center justify-between gap-3 sm:gap-6 mb-5 sm:mb-7 lg:mb-8">
+                <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+                    <button onclick="safeNavigate('teacher-dashboard.html')"
+                        class="p-2.5 sm:p-3.5 lg:p-4 bg-white border border-gray-200 hover:bg-gray-50 hover:text-indigo-600 rounded-xl sm:rounded-2xl transition-all shadow-sm flex-shrink-0"
+                        aria-label="Back to Dashboard">
+                        <i data-lucide="chevron-left" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 class="text-[clamp(1.25rem,4vw,2.25rem)] font-black text-gray-900 tracking-tight truncate">
+                            Submission Reports
+                        </h2>
+                        <p id="total-count"
+                            class="text-[10px] sm:text-xs font-bold text-gray-500 mt-1 sm:mt-2 uppercase tracking-widest bg-gray-100 px-2.5 sm:px-3 py-1 rounded-md w-fit border border-gray-200">
+                            Loading...
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 flex-shrink-0">
+                    <button onclick="loadResults()"
+                        class="p-2.5 sm:p-3 bg-white border border-gray-200 rounded-xl sm:rounded-2xl text-gray-500 hover:text-indigo-600 hover:border-indigo-300 transition-all shadow-sm active:scale-95"
+                        title="Refresh Results">
+                        <i data-lucide="refresh-ccw" class="w-5 h-5 sm:w-[22px] sm:h-[22px]"></i>
+                    </button>
                 </div>
             </div>
-            <div class="flex items-center gap-4">
-                <button onclick="loadResults()"
-                    class="p-3 bg-white border border-gray-200 rounded-2xl text-gray-500 hover:text-indigo-600 hover:border-indigo-300 transition-all shadow-sm active:scale-95"
-                    title="Refresh Results">
-                    <i data-lucide="refresh-ccw" class="w-[22px] h-[22px]"></i>
-                </button>
-            </div>
-        </div>
 
-        <div class="bg-white rounded-[1.5rem] md:rounded-[2.5rem] border border-gray-100 shadow-xl overflow-hidden">
-            <div class="overflow-x-auto">
-            <table class="w-full text-left min-w-[600px]">
-                <thead class="bg-gray-50/80 border-b border-gray-100">
-                    <tr>
-                        <th class="p-6 font-black text-gray-400 text-xs tracking-widest uppercase">Student Profile</th>
-                        <th class="p-6 font-black text-gray-400 text-xs tracking-widest uppercase">Submitted At</th>
-                        <th class="p-6 font-black text-gray-400 text-xs tracking-widest uppercase">Score</th>
-                        <th class="p-6 font-black text-gray-400 text-xs tracking-widest uppercase">Status</th>
-                        <th class="p-6 font-black text-gray-400 text-xs tracking-widest uppercase text-right">Details
-                        </th>
-                    </tr>
-                </thead>
-                <tbody id="results-body" class="divide-y divide-gray-50"></tbody>
-            </table>
+            <!-- Mobile / Small Tablet Stacked Cards (< 768px — zero horizontal scroll down to 280px) -->
+            <div id="results-cards" class="grid grid-cols-1 gap-3.5 md:hidden"></div>
+
+            <!-- iPad Mini / Tablet / Desktop Table (>= 768px) -->
+            <div class="hidden md:block bg-white rounded-[1.75rem] lg:rounded-[2.25rem] border border-gray-100 shadow-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-gray-50/80 border-b border-gray-100">
+                            <tr>
+                                <th class="p-4 lg:p-6 font-black text-gray-400 text-xs tracking-widest uppercase">Student Profile</th>
+                                <th class="p-4 lg:p-6 font-black text-gray-400 text-xs tracking-widest uppercase">Submitted At</th>
+                                <th class="p-4 lg:p-6 font-black text-gray-400 text-xs tracking-widest uppercase">Score</th>
+                                <th class="p-4 lg:p-6 font-black text-gray-400 text-xs tracking-widest uppercase">Status</th>
+                                <th class="p-4 lg:p-6 font-black text-gray-400 text-xs tracking-widest uppercase text-right">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-body" class="divide-y divide-gray-50"></tbody>
+                    </table>
+                </div>
             </div>
+
         </div>
     </main>
 
     <script>
+        let currentSubmissions = [];
+        let currentExam = null;
+
+        function showToast(msg, type = 'info') {
+            const root = document.getElementById('toast-root');
+            if (!root) return;
+            const toast = document.createElement('div');
+            const bg = type === 'error' ? 'bg-red-600' : 'bg-gray-900';
+            toast.className = `fixed top-4 right-4 z-[10001] ${bg} text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-xl shadow-lg max-w-[calc(100vw-2rem)]`;
+            toast.textContent = msg;
+            root.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
         function toggleSidebar(e) {
             if (e) e.stopPropagation();
             const sidebar = document.getElementById('sidebar');
@@ -202,8 +230,6 @@
             sessionStorage.clear();
             safeNavigate('index.html');
         }
-
-        
 
         function formatDate(dateString) {
             if (!dateString) return "Unknown Date";
@@ -250,32 +276,82 @@
                     fetchedSubs = [];
                 }
 
-                // Sort the submissions by date (newest first)
+                // Sort submissions by date (newest first)
                 fetchedSubs.sort((a, b) => new Date(b.date) - new Date(a.date));
                 currentSubmissions = fetchedSubs;
 
                 document.getElementById('total-count').innerText = `${currentSubmissions.length} Submissions`;
-                document.getElementById('results-body').innerHTML = currentSubmissions.length === 0 ? `<tr><td colspan="5" class="p-10 text-center text-gray-500">No submissions found.</td></tr>` : currentSubmissions.map((s, index) => `
+
+                const resultsBody = document.getElementById('results-body');
+                const resultsCards = document.getElementById('results-cards');
+
+                if (currentSubmissions.length === 0) {
+                    resultsBody.innerHTML = `<tr><td colspan="5" class="p-10 text-center text-gray-500">No submissions found.</td></tr>`;
+                    resultsCards.innerHTML = `<div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center text-gray-500 text-sm font-medium">No submissions found.</div>`;
+                    return;
+                }
+
+                // Render Tablet & Desktop Table (>= 768px)
+                resultsBody.innerHTML = currentSubmissions.map((s, index) => `
                     <tr class="hover:bg-indigo-50/30 transition-colors">
-                        <td class="p-6">
-                            <p class="font-black text-gray-900 text-xl">${s.studentName}</p>
-                            <p class="text-[10px] text-gray-400 font-mono font-bold mt-1 uppercase">ID: ${s.studentId}</p>
+                        <td class="p-4 lg:p-6">
+                            <p class="font-black text-gray-900 text-base lg:text-xl">${escapeHtml(s.studentName)}</p>
+                            <p class="text-[10px] text-gray-400 font-mono font-bold mt-1 uppercase">ID: ${escapeHtml(s.studentId)}</p>
                         </td>
-                        <td class="p-6">
-                            <span class="flex items-center gap-2 bg-gray-50 w-fit px-3 py-1.5 rounded-lg border border-gray-100 text-gray-500 text-xs font-bold shadow-sm whitespace-nowrap"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${formatDate(s.date)}</span>
+                        <td class="p-4 lg:p-6">
+                            <span class="flex items-center gap-2 bg-gray-50 w-fit px-3 py-1.5 rounded-lg border border-gray-100 text-gray-500 text-xs font-bold shadow-sm whitespace-nowrap">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${formatDate(s.date)}
+                            </span>
                         </td>
-                        <td class="p-6 font-black text-3xl text-indigo-600">${s.score}%</td>
-                        <td class="p-6">
-                            <span class="px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm border ${s.passed ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200'}">${s.passed ? 'Pass' : 'Fail'}</span>
-                            <div class="mt-2 text-[10px] font-bold flex items-center gap-1.5 ${s.shuffleCount > 0 ? 'text-orange-600' : 'text-gray-400'}">
+                        <td class="p-4 lg:p-6 font-black text-2xl lg:text-3xl text-indigo-600">${s.score}%</td>
+                        <td class="p-4 lg:p-6">
+                            <span class="inline-block px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm border ${s.passed ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200'}">${s.passed ? 'Pass' : 'Fail'}</span>
+                            <div class="mt-2 text-[10px] font-bold flex items-center gap-1.5 whitespace-nowrap ${s.shuffleCount > 0 ? 'text-orange-600' : 'text-gray-400'}">
                                 <i data-lucide="${s.shuffleCount > 0 ? 'alert-triangle' : 'shield-check'}" class="w-3.5 h-3.5"></i> ${s.shuffleCount || 0} Tab Switches
                             </div>
                         </td>
-                        <td class="p-6 text-right">
-                            <button onclick="viewStudentDetails(${index})" class="px-5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-black uppercase tracking-widest text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50 hover:shadow-md transition-all shadow-sm active:scale-95">View Report</button>
+                        <td class="p-4 lg:p-6 text-right">
+                            <button onclick="viewStudentDetails(${index})"
+                                class="px-4 py-2 lg:px-5 lg:py-2.5 bg-white border border-gray-200 rounded-xl text-xs lg:text-sm font-black uppercase tracking-widest text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50 hover:shadow-md transition-all shadow-sm active:scale-95 whitespace-nowrap">
+                                View Report
+                            </button>
                         </td>
                     </tr>
                 `).join('');
+
+                // Render Mobile Cards (< 768px — fits down to 280px width without horizontal scrolling)
+                resultsCards.innerHTML = currentSubmissions.map((s, index) => `
+                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-col gap-3.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0 flex-1">
+                                <h3 class="font-black text-gray-900 text-base sm:text-lg leading-snug break-words">${escapeHtml(s.studentName)}</h3>
+                                <p class="text-[10px] text-gray-400 font-mono font-bold mt-0.5 uppercase break-all">ID: ${escapeHtml(s.studentId)}</p>
+                            </div>
+                            <span class="font-black text-2xl text-indigo-600 flex-shrink-0">${s.score}%</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span class="flex items-center gap-1.5 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-100 text-gray-500 font-bold">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 flex-shrink-0"></i> ${formatDate(s.date)}
+                            </span>
+                            <span class="px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border ${s.passed ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200'}">
+                                ${s.passed ? 'Pass' : 'Fail'}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 pt-3 border-t border-gray-100">
+                            <div class="text-[11px] font-bold flex items-center gap-1.5 ${s.shuffleCount > 0 ? 'text-orange-600' : 'text-gray-400'}">
+                                <i data-lucide="${s.shuffleCount > 0 ? 'alert-triangle' : 'shield-check'}" class="w-3.5 h-3.5 flex-shrink-0"></i>
+                                <span>${s.shuffleCount || 0} Tab Switches</span>
+                            </div>
+                            <button onclick="viewStudentDetails(${index})"
+                                class="px-4 py-2 bg-indigo-50 border border-indigo-100 rounded-xl text-xs font-black uppercase tracking-wider text-indigo-600 hover:bg-indigo-100 active:scale-95 transition-all">
+                                View Report
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
                 lucide.createIcons();
             } catch (error) {
                 showToast("Failed to fetch results from the server.", "error");
@@ -286,12 +362,10 @@
             const s = currentSubmissions[index];
             if (!s) return;
 
-            // Populate Modal Headers
             document.getElementById('modal-student-name').innerText = s.studentName;
             document.getElementById('modal-student-id').innerText = `ID: ${s.studentId}`;
             document.getElementById('modal-date-text').innerText = `Submitted: ${formatDate(s.date)}`;
 
-            // Process fully analyzed data inside `s.details`.
             const detailsArray = s.details || [];
             const totalQs = detailsArray.length;
 
@@ -310,39 +384,38 @@
                     const studentAnsText = isAnswered && q.options && q.options[q.studentAnswerIndex] ? q.options[q.studentAnswerIndex] : 'Unanswered (Skipped)';
                     const correctAnsText = q.options && q.options[q.correctAnswerIndex] ? q.options[q.correctAnswerIndex] : 'Unknown';
 
-                    // Fallback to fetch original question if swapped
                     let originalQ = null;
                     if (currentExam && currentExam.questions && currentExam.questions[qIdx]) {
                         originalQ = currentExam.questions[qIdx];
                     }
 
                     return `
-                        <div class="p-5 rounded-2xl border ${isCorrect ? 'border-green-200 bg-green-50/50' : (!isAnswered ? 'border-gray-200 bg-gray-50/50' : 'border-red-200 bg-red-50/50')} relative mt-6 shadow-sm">
+                        <div class="p-4 sm:p-5 rounded-2xl border ${isCorrect ? 'border-green-200 bg-green-50/50' : (!isAnswered ? 'border-gray-200 bg-gray-50/50' : 'border-red-200 bg-red-50/50')} relative ${q.replaced ? 'mt-7' : 'mt-4'} shadow-sm">
                             ${q.replaced ? `<span class="absolute -top-3 left-4 text-[10px] font-black uppercase tracking-widest bg-orange-100 text-orange-700 px-3 py-1 rounded-full border border-orange-200 shadow-sm flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i> AI Swapped Penalty</span>` : ''}
                             
                             ${q.replaced && originalQ ? `
                                 <div class="mb-4 pb-4 border-b border-gray-200/60 opacity-60">
                                     <p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1 line-through flex items-center gap-1"><i data-lucide="eye-off" class="w-3 h-3"></i> Original Question (Skipped via tab switch)</p>
-                                    <p class="text-sm text-gray-600 line-through">${escapeHtml(originalQ.q)}</p>
+                                    <p class="text-xs sm:text-sm text-gray-600 line-through break-words">${escapeHtml(originalQ.q)}</p>
                                 </div>
                             ` : ''}
 
-                            <p class="font-bold text-gray-900 mb-4 pr-24"><span class="text-gray-400 mr-2">Q${qIdx + 1}.</span> ${escapeHtml(q.question)}</p>
+                            <p class="font-bold text-gray-900 text-sm sm:text-base mb-4 break-words"><span class="text-gray-400 mr-2">Q${qIdx + 1}.</span>${escapeHtml(q.question)}</p>
                             
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm bg-white p-4 rounded-xl border ${isCorrect ? 'border-green-100' : (!isAnswered ? 'border-gray-200' : 'border-red-100')}">
-                                <div class="flex items-start gap-3">
-                                    <div class="mt-0.5"><i data-lucide="${isCorrect ? 'check-circle-2' : (!isAnswered ? 'help-circle' : 'x-circle')}" class="w-5 h-5 ${isCorrect ? 'text-green-500' : (!isAnswered ? 'text-gray-400' : 'text-red-500')}"></i></div>
-                                    <div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm bg-white p-3.5 sm:p-4 rounded-xl border ${isCorrect ? 'border-green-100' : (!isAnswered ? 'border-gray-200' : 'border-red-100')}">
+                                <div class="flex items-start gap-2.5 sm:gap-3 min-w-0">
+                                    <div class="mt-0.5 flex-shrink-0"><i data-lucide="${isCorrect ? 'check-circle-2' : (!isAnswered ? 'help-circle' : 'x-circle')}" class="w-5 h-5 ${isCorrect ? 'text-green-500' : (!isAnswered ? 'text-gray-400' : 'text-red-500')}"></i></div>
+                                    <div class="min-w-0 flex-1">
                                         <span class="block text-[10px] font-black uppercase text-gray-400 tracking-widest mb-0.5">Student's Answer</span>
-                                        <span class="font-bold ${isCorrect ? 'text-green-700' : (!isAnswered ? 'text-gray-500 italic' : 'text-red-700')}">${escapeHtml(studentAnsText)}</span>
+                                        <span class="font-bold break-words ${isCorrect ? 'text-green-700' : (!isAnswered ? 'text-gray-500 italic' : 'text-red-700')}">${escapeHtml(studentAnsText)}</span>
                                     </div>
                                 </div>
                                 ${!isCorrect ? `
-                                <div class="flex items-start gap-3">
-                                    <div class="mt-0.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500"></i></div>
-                                    <div>
+                                <div class="flex items-start gap-2.5 sm:gap-3 min-w-0">
+                                    <div class="mt-0.5 flex-shrink-0"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500"></i></div>
+                                    <div class="min-w-0 flex-1">
                                         <span class="block text-[10px] font-black uppercase text-gray-400 tracking-widest mb-0.5">Correct Answer</span>
-                                        <span class="font-bold text-green-700">${escapeHtml(correctAnsText)}</span>
+                                        <span class="font-bold text-green-700 break-words">${escapeHtml(correctAnsText)}</span>
                                     </div>
                                 </div>
                                 ` : ''}
@@ -352,50 +425,47 @@
                 }).join('');
             } else {
                 breakdownHtml = `
-                    <div class="p-10 text-center bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
+                    <div class="p-8 sm:p-10 text-center bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
                         <div class="flex justify-center mb-4"><i data-lucide="alert-circle" class="w-10 h-10 text-gray-400"></i></div>
-                        <p class="text-gray-700 font-bold mb-2 text-lg">Detailed breakdown not available</p>
-                        <p class="text-sm text-gray-500 max-w-md mx-auto">The question data could not be retrieved from the server.</p>
+                        <p class="text-gray-700 font-bold mb-2 text-base sm:text-lg">Detailed breakdown not available</p>
+                        <p class="text-xs sm:text-sm text-gray-500 max-w-md mx-auto">The question data could not be retrieved from the server.</p>
                     </div>`;
             }
 
             const wrongQs = answeredQs - correctQs;
             const unansweredQs = totalQs > 0 ? (totalQs - answeredQs) : 0;
 
-            // Populate Modal Stats
             document.getElementById('modal-stats-grid').innerHTML = `
-                <div class="bg-gray-50 p-4 md:p-5 rounded-2xl border border-gray-100 text-center shadow-sm">
+                <div class="bg-gray-50 p-3.5 sm:p-4 md:p-5 rounded-2xl border border-gray-100 text-center shadow-sm">
                     <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Total Score</p>
-                    <p class="text-3xl font-black text-indigo-600">${s.score}%</p>
+                    <p class="text-2xl sm:text-3xl font-black text-indigo-600">${s.score}%</p>
                 </div>
-                <div class="bg-green-50 p-4 md:p-5 rounded-2xl border border-green-100 text-center shadow-sm">
+                <div class="bg-green-50 p-3.5 sm:p-4 md:p-5 rounded-2xl border border-green-100 text-center shadow-sm">
                     <p class="text-[10px] font-black text-green-600/70 uppercase tracking-widest mb-1">Correct</p>
-                    <p class="text-3xl font-black text-green-700">${correctQs}</p>
+                    <p class="text-2xl sm:text-3xl font-black text-green-700">${correctQs}</p>
                 </div>
-                <div class="bg-red-50 p-4 md:p-5 rounded-2xl border border-red-100 text-center shadow-sm">
+                <div class="bg-red-50 p-3.5 sm:p-4 md:p-5 rounded-2xl border border-red-100 text-center shadow-sm">
                     <p class="text-[10px] font-black text-red-600/70 uppercase tracking-widest mb-1">Incorrect</p>
-                    <p class="text-3xl font-black text-red-700">${wrongQs}</p>
+                    <p class="text-2xl sm:text-3xl font-black text-red-700">${wrongQs}</p>
                 </div>
-                <div class="bg-gray-100 p-4 md:p-5 rounded-2xl border border-gray-200 text-center shadow-sm">
+                <div class="bg-gray-100 p-3.5 sm:p-4 md:p-5 rounded-2xl border border-gray-200 text-center shadow-sm">
                     <p class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">Unanswered</p>
-                    <p class="text-3xl font-black text-gray-700">${unansweredQs}</p>
+                    <p class="text-2xl sm:text-3xl font-black text-gray-700">${unansweredQs}</p>
                 </div>
-                <div class="bg-orange-50 p-4 md:p-5 rounded-2xl border border-orange-100 text-center shadow-sm relative">
+                <div class="bg-orange-50 p-3.5 sm:p-4 md:p-5 rounded-2xl border border-orange-100 text-center shadow-sm relative">
                     <p class="text-[10px] font-black text-orange-600/70 uppercase tracking-widest mb-1">Tab Switches</p>
-                    <p class="text-3xl font-black text-orange-700">${s.shuffleCount || 0}</p>
+                    <p class="text-2xl sm:text-3xl font-black text-orange-700">${s.shuffleCount || 0}</p>
                     ${(s.shuffleCount || 0) > 0 ? `<div class="absolute -top-2 -right-2 bg-red-600 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-md animate-bounce"><i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i></div>` : ''}
                 </div>
             `;
 
-            // Populate Questions
             document.getElementById('modal-q-breakdown').innerHTML = breakdownHtml;
 
-            // Show Modal with Animation
             const modal = document.getElementById('detail-modal');
             const modalContent = document.getElementById('detail-modal-content');
 
             modal.classList.remove('hidden');
-            void modal.offsetWidth; // Force browser reflow to enable transition
+            void modal.offsetWidth;
             modal.classList.remove('opacity-0');
             modalContent.classList.remove('scale-95');
 
@@ -414,7 +484,6 @@
             }, 300);
         }
 
-        // Initialize static icons immediately on page load
         lucide.createIcons();
     </script>
 </body>

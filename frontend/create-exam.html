@@ -3,28 +3,25 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Create Exam</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="config.js"></script>
-
 </head>
 
-<body class="bg-gray-50 text-gray-900 font-sans antialiased overflow-hidden h-screen flex">
+<body class="bg-gray-50 text-gray-900 font-sans antialiased overflow-hidden h-dvh flex">
     <div id="toast-root"></div>
 
-    <!-- Sidebar -->
+    <!-- Sidebar (Floating Pill Bar < 1024px | Fixed Left Sidebar >= 1024px) -->
     <div id="sidebar" onclick="handleSidebarClick(event)"
-        class="fixed bottom-0 left-0 right-0 h-[4.5rem] md:h-screen bg-white border-t md:border-t-0 md:border-r border-gray-100 flex flex-row md:flex-col justify-around md:justify-start pt-0 md:pt-6 z-[100] md:z-50 overflow-visible md:overflow-y-auto flex-shrink-0 w-full md:w-72 transition-all duration-300 md:relative">
-
-
+        class="fixed bottom-4 left-4 right-4 max-w-md mx-auto lg:max-w-none lg:mx-0 lg:bottom-0 lg:left-0 lg:right-0 h-16 lg:h-dvh bg-white/95 backdrop-blur-md lg:bg-white border border-gray-200/80 lg:border-t-0 lg:border-b-0 lg:border-l-0 lg:border-r lg:border-gray-100 rounded-full lg:rounded-none shadow-2xl lg:shadow-none px-2 lg:px-0 flex flex-row lg:flex-col justify-around lg:justify-start pt-0 lg:pt-6 z-[100] lg:z-50 overflow-visible lg:overflow-y-auto flex-shrink-0 w-auto lg:w-72 transition-all duration-300 lg:relative">
 
         <div onclick="toggleSidebar(event)"
-            class="logo-container hidden md:flex cursor-pointer mb-10 px-8 w-full pt-2 flex-col items-start">
+            class="logo-container hidden lg:flex cursor-pointer mb-10 px-8 w-full pt-2 flex-col items-start">
             <h1 class="text-3xl font-black text-indigo-600 flex items-center justify-start gap-3">
                 <i data-lucide="shield-alert" class="w-8 h-8 flex-shrink-0 text-indigo-600"></i>
-                <span class="hidden md:inline-block">EduGuard</span>
+                <span class="hidden lg:inline-block">EduGuard</span>
             </h1>
             <div
                 class="hidden-compact flex items-center gap-2 mt-4 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100 w-max">
@@ -33,56 +30,54 @@
             </div>
         </div>
 
-        <div class="nav-container contents md:flex md:flex-col md:gap-3 md:px-6 w-full md:items-stretch">
+        <div class="nav-container contents lg:flex lg:flex-col lg:gap-3 lg:px-6 w-full lg:items-stretch">
             <button onclick="sidebarNavigate('teacher-dashboard.html')"
-                class="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-4 p-2 md:px-5 md:py-3.5 rounded-xl md:rounded-2xl w-auto md:w-full transition-all text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-bold"
+                class="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-0.5 lg:gap-4 px-4 py-1.5 lg:px-5 lg:py-3.5 rounded-full lg:rounded-2xl w-auto lg:w-full transition-all text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-bold"
                 title="Dashboard">
-                <i data-lucide="layout-dashboard" class="w-[22px] h-[22px] flex-shrink-0"></i>
-                <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-1 md:mt-0">Dashboard</span>
+                <i data-lucide="layout-dashboard" class="w-[20px] h-[20px] lg:w-[22px] lg:h-[22px] flex-shrink-0"></i>
+                <span class="text-[10px] lg:text-sm tracking-wide block lg:inline-block mt-0.5 lg:mt-0">Dashboard</span>
             </button>
             <button onclick="sidebarNavigate('create-exam.html')"
-                class="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-4 p-2 md:px-5 md:py-3.5 rounded-xl md:rounded-2xl w-auto md:w-full transition-all text-indigo-700 bg-indigo-50/80 font-black shadow-sm border border-indigo-100"
+                class="flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-0.5 lg:gap-4 px-4 py-1.5 lg:px-5 lg:py-3.5 rounded-full lg:rounded-2xl w-auto lg:w-full transition-all text-indigo-700 bg-indigo-50/80 font-black shadow-sm border border-indigo-100"
                 title="Create Exam">
-                <i data-lucide="plus-circle" class="w-[22px] h-[22px] flex-shrink-0"></i>
-                <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-1 md:mt-0">Create Exam</span>
+                <i data-lucide="plus-circle" class="w-[20px] h-[20px] lg:w-[22px] lg:h-[22px] flex-shrink-0"></i>
+                <span class="text-[10px] lg:text-sm tracking-wide block lg:inline-block mt-0.5 lg:mt-0">Create Exam</span>
             </button>
         </div>
 
         <!-- Profile & Sign Out Bottom Section -->
-        <div class="bottom-container contents md:flex md:mt-auto md:pb-10 w-full md:px-8 md:flex-col md:gap-4 md:items-stretch">
-            
-            <div class="hidden md:flex flex-col gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100 shadow-sm w-full items-stretch">
-                <div class="profile-box flex items-center gap-3 overflow-hidden justify-center md:justify-start">
+        <div class="bottom-container contents lg:flex lg:mt-auto lg:pb-10 w-full lg:px-8 lg:flex-col lg:gap-4 lg:items-stretch">
+
+            <div class="hidden lg:flex flex-col gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100 shadow-sm w-full items-stretch">
+                <div class="profile-box flex items-center gap-3 overflow-hidden justify-center lg:justify-start">
                     <div id="profile-avatar" onclick="sidebarNavigate('profile.html')"
-                        class="w-10 h-10 bg-indigo-100 text-indigo-700 rounded-xl flex items-center justify-center font-black flex-shrink-0 text-lg border border-indigo-200 cursor-pointer md:cursor-default"
+                        class="w-10 h-10 bg-indigo-100 text-indigo-700 rounded-xl flex items-center justify-center font-black flex-shrink-0 text-lg border border-indigo-200 cursor-pointer lg:cursor-default"
                         title="View Profile">
                         U
                     </div>
                     <div class="flex-1 overflow-hidden hidden-compact">
-                        <p id="profile-name" class="font-black text-sm text-gray-900 truncate leading-tight">Loading...
-                        </p>
-                        <p class="text-[10px] text-gray-500 font-bold tracking-widest uppercase truncate mt-0.5">Teacher
-                        </p>
+                        <p id="profile-name" class="font-black text-sm text-gray-900 truncate leading-tight">Loading...</p>
+                        <p class="text-[10px] text-gray-500 font-bold tracking-widest uppercase truncate mt-0.5">Teacher</p>
                     </div>
                 </div>
                 <button onclick="sidebarNavigate('profile.html')"
-                    class="hidden md:block w-full py-2.5 bg-white border border-gray-200 text-xs font-black tracking-widest uppercase text-gray-600 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50 transition-all rounded-xl shadow-sm active:scale-95">
+                    class="hidden lg:block w-full py-2.5 bg-white border border-gray-200 text-xs font-black tracking-widest uppercase text-gray-600 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50 transition-all rounded-xl shadow-sm active:scale-95">
                     View Profile
                 </button>
             </div>
 
             <button onclick="sidebarNavigate('profile.html')"
-                class="md:hidden flex flex-col items-center justify-center gap-1 p-2 w-auto transition-all text-gray-500 hover:text-indigo-600 font-bold"
+                class="lg:hidden flex flex-col items-center justify-center gap-0.5 px-4 py-1.5 rounded-full w-auto transition-all text-gray-500 hover:text-indigo-600 font-bold"
                 title="Profile">
-                <i data-lucide="user" class="w-[22px] h-[22px] flex-shrink-0"></i>
-                <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-1 md:mt-0">Profile</span>
+                <i data-lucide="user" class="w-[20px] h-[20px] flex-shrink-0"></i>
+                <span class="text-[10px] lg:text-sm tracking-wide block lg:inline-block mt-0.5 lg:mt-0">Profile</span>
             </button>
+
             <button onclick="logout(); event.stopPropagation();"
-                class="hidden md:flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 p-2 md:px-4 md:py-3 text-gray-500 hover:text-red-600 md:hover:bg-red-50 border border-transparent md:hover:border-red-100 rounded-xl transition-all font-bold w-auto md:w-full group"
+                class="hidden lg:flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 p-2 lg:px-4 lg:py-3 text-gray-500 hover:text-red-600 lg:hover:bg-red-50 border border-transparent lg:hover:border-red-100 rounded-xl transition-all font-bold w-auto lg:w-full group"
                 title="Sign Out">
-                <i data-lucide="log-out"
-                    class="w-5 h-5 flex-shrink-0 group-hover:-translate-x-1 transition-transform"></i>
-                <span class="hidden md:inline-block">Sign Out</span>
+                <i data-lucide="log-out" class="w-5 h-5 flex-shrink-0 group-hover:-translate-x-1 transition-transform"></i>
+                <span class="hidden lg:inline-block">Sign Out</span>
             </button>
         </div>
     </div>
@@ -91,64 +86,92 @@
     <div id="sidebar-overlay" onclick="collapseSidebar()"></div>
 
     <!-- Main Content -->
-    <main class="flex-1 relative h-screen overflow-y-auto w-full p-4 md:p-10 pb-24 md:pb-8 max-w-4xl mx-auto">
-        <h2 class="text-2xl md:text-4xl lg:text-5xl font-black mb-6 md:mb-10 text-gray-900 tracking-tight text-center">
-            Design Assessment
-        </h2>
+    <main class="flex-1 relative h-dvh overflow-y-auto w-full px-4 py-5 sm:p-6 md:p-8 lg:p-10 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 transition-transform duration-200 ease-out">
+        <div class="w-full max-w-4xl mx-auto">
 
-        <div class="space-y-8">
-            <section
-                class="bg-white p-5 md:p-8 lg:p-10 rounded-[1.5rem] md:rounded-[2.5rem] shadow-xl border border-gray-100 relative">
-                <div class="grid grid-cols-1 gap-8">
-                    <div><label class="block text-xs font-black text-gray-400 uppercase mb-3">Examination
-                            Title</label><input id="ex-title" type="text" placeholder="e.g. Advanced Biology"
-                            class="w-full p-5 border-2 rounded-2xl outline-none focus:border-indigo-400 font-black text-xl bg-gray-50" />
+            <!-- Fluid Header -->
+            <h2 class="text-[clamp(1.5rem,4.5vw,3rem)] font-black mb-5 sm:mb-7 lg:mb-10 text-gray-900 tracking-tight text-center">
+                Design Assessment
+            </h2>
+
+            <div class="space-y-5 sm:space-y-6 lg:space-y-8">
+                <!-- Exam Configuration Card -->
+                <section class="bg-white p-4 sm:p-6 md:p-8 lg:p-10 rounded-[1.5rem] lg:rounded-[2.5rem] shadow-xl border border-gray-100 relative">
+                    <div class="grid grid-cols-1 gap-5 sm:gap-6 lg:gap-8">
+                        <div class="min-w-0">
+                            <label for="ex-title" class="block text-[11px] sm:text-xs font-black text-gray-400 uppercase tracking-wider mb-2 sm:mb-3">
+                                Examination Title
+                            </label>
+                            <input id="ex-title" type="text" placeholder="e.g. Advanced Biology"
+                                class="w-full p-3.5 sm:p-4 lg:p-5 border-2 border-gray-200 rounded-xl sm:rounded-2xl outline-none focus:border-indigo-400 font-black text-base sm:text-lg lg:text-xl bg-gray-50 transition-colors" />
+                        </div>
+
+                        <!-- Responsive Grid: 1 col (<640px) -> 2 cols (640px-1279px, including iPad Mini) -> 4 cols (>=1280px) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-6">
+                            <div class="min-w-0">
+                                <label for="ex-dur" class="block text-[11px] sm:text-xs font-black text-gray-400 uppercase tracking-wider mb-2 sm:mb-3 truncate">
+                                    Time Limit (Mins)
+                                </label>
+                                <input id="ex-dur" type="number" value="20" min="1"
+                                    class="w-full p-3.5 sm:p-4 lg:p-5 border-2 border-gray-200 rounded-xl sm:rounded-2xl outline-none focus:border-indigo-400 font-black text-base sm:text-lg lg:text-xl bg-gray-50 transition-colors" />
+                            </div>
+
+                            <div class="min-w-0">
+                                <label for="ex-count" class="block text-[11px] sm:text-xs font-black text-gray-400 uppercase tracking-wider mb-2 sm:mb-3 truncate">
+                                    No. of Questions
+                                </label>
+                                <input id="ex-count" type="number" value="5" min="1" max="50"
+                                    class="w-full p-3.5 sm:p-4 lg:p-5 border-2 border-gray-200 rounded-xl sm:rounded-2xl outline-none focus:border-indigo-400 font-black text-base sm:text-lg lg:text-xl bg-gray-50 transition-colors" />
+                            </div>
+
+                            <div class="min-w-0">
+                                <label for="ex-diff" class="block text-[11px] sm:text-xs font-black text-gray-400 uppercase tracking-wider mb-2 sm:mb-3 truncate">
+                                    Difficulty
+                                </label>
+                                <select id="ex-diff"
+                                    class="w-full p-3.5 sm:p-4 lg:p-5 border-2 border-gray-200 rounded-xl sm:rounded-2xl outline-none focus:border-indigo-400 font-black text-base sm:text-lg lg:text-xl bg-gray-50 text-gray-700 transition-colors">
+                                    <option value="Easy">Easy</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="Hard">Hard</option>
+                                </select>
+                            </div>
+
+                            <div class="min-w-0">
+                                <label for="ex-valid" class="block text-[11px] sm:text-xs font-black text-gray-400 uppercase tracking-wider mb-2 sm:mb-3 truncate">
+                                    Valid Until
+                                </label>
+                                <input id="ex-valid" type="datetime-local"
+                                    class="w-full max-w-full p-3.5 sm:p-4 lg:p-5 border-2 border-gray-200 rounded-xl sm:rounded-2xl outline-none focus:border-indigo-400 font-bold text-base sm:text-sm lg:text-base bg-gray-50 text-gray-700 transition-colors" />
+                            </div>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-                        <div><label class="block text-xs font-black text-gray-400 uppercase mb-3">Time Limit
-                                (Mins)</label><input id="ex-dur" type="number" value="20" min="1"
-                                class="w-full p-5 border-2 rounded-2xl outline-none font-black text-xl bg-gray-50" />
-                        </div>
-                        <div><label class="block text-xs font-black text-gray-400 uppercase mb-3">No. of
-                                Questions</label><input id="ex-count" type="number" value="5" min="1" max="50"
-                                class="w-full p-5 border-2 rounded-2xl outline-none font-black text-xl bg-gray-50" />
-                        </div>
-                        <div><label class="block text-xs font-black text-gray-400 uppercase mb-3">Difficulty</label>
-                            <select id="ex-diff"
-                                class="w-full p-5 border-2 rounded-2xl outline-none font-black text-xl bg-gray-50 text-gray-700">
-                                <option value="Easy">Easy</option>
-                                <option value="Medium" selected>Medium</option>
-                                <option value="Hard">Hard</option>
-                            </select>
-                        </div>
-                        <div><label class="block text-[10px] font-black text-gray-400 uppercase mb-3">Valid
-                                Until</label><input id="ex-valid" type="datetime-local"
-                                class="w-full p-5 border-2 rounded-2xl outline-none font-bold text-sm bg-gray-50" />
-                        </div>
+                </section>
+
+                <!-- Content Engine Card -->
+                <section class="bg-gradient-to-br from-indigo-600 to-indigo-900 p-4 sm:p-6 md:p-8 lg:p-10 rounded-[1.5rem] lg:rounded-[2.5rem] shadow-2xl text-white">
+                    <h3 class="font-black text-[clamp(1.25rem,3.5vw,1.875rem)] mb-1.5 sm:mb-2">Content Engine</h3>
+                    <p class="text-indigo-200 text-xs sm:text-sm lg:text-base font-medium mb-4 sm:mb-6 leading-relaxed">
+                        If API limits are high, use Direct AI. Otherwise, use ChatGPT for free unlimited generation.
+                    </p>
+
+                    <textarea id="ex-topic"
+                        placeholder="Paste syllabus or topic details here (Required for AI generation AND for Anti-Cheat penalties)..."
+                        class="w-full p-3.5 sm:p-5 lg:p-7 rounded-2xl lg:rounded-3xl bg-white/10 border border-white/20 text-white placeholder-indigo-200 outline-none focus:border-white/50 h-32 sm:h-40 lg:h-48 resize-none text-base lg:text-lg transition-colors"></textarea>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-5 sm:mt-6 lg:mt-8">
+                        <button id="chatgpt-btn" onclick="handleChatGPT()"
+                            class="w-full bg-emerald-500 text-white py-3.5 sm:py-4 lg:py-5 px-4 rounded-2xl lg:rounded-3xl font-black tracking-wider sm:tracking-widest uppercase text-xs sm:text-sm hover:bg-emerald-400 active:scale-[0.98] transition-all shadow-xl flex items-center justify-center gap-2.5 sm:gap-3">
+                            <i data-lucide="external-link" class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0"></i>
+                            <span>Generate via ChatGPT</span>
+                        </button>
+                        <button onclick="handleManualCreate()"
+                            class="w-full bg-indigo-800 text-white border-2 border-indigo-400 py-3.5 sm:py-4 lg:py-5 px-4 rounded-2xl lg:rounded-3xl font-black tracking-wider sm:tracking-widest uppercase text-xs sm:text-sm hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-xl">
+                            Create Blank Canvas
+                        </button>
                     </div>
-                </div>
-            </section>
+                </section>
+            </div>
 
-            <section
-                class="bg-gradient-to-br from-indigo-600 to-indigo-900 p-5 md:p-8 lg:p-10 rounded-[1.5rem] md:rounded-[2.5rem] shadow-2xl text-white">
-                <h3 class="font-black text-xl md:text-3xl mb-2">Content Engine</h3>
-                <p class="text-indigo-200 text-sm md:text-base font-medium mb-6">If API limits are high, use Direct AI.
-                    Otherwise, use ChatGPT for free unlimited generation.</p>
-
-                <textarea id="ex-topic"
-                    placeholder="Paste syllabus or topic details here (Required for AI generation AND for Anti-Cheat penalties)..."
-                    class="w-full p-4 md:p-8 rounded-2xl md:rounded-3xl bg-white/10 border border-white/20 text-white placeholder-indigo-200 outline-none h-36 md:h-48 resize-none text-base md:text-lg"></textarea>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 md:mt-8">
-                    <button id="chatgpt-btn" onclick="handleChatGPT()"
-                        class="bg-emerald-500 text-white py-5 rounded-3xl font-black tracking-widest uppercase text-sm hover:bg-emerald-400 transition-all shadow-xl flex items-center justify-center gap-3">
-                        <i data-lucide="external-link" class="w-5 h-5"></i> Generate via ChatGPT
-                    </button>
-                    <button onclick="handleManualCreate()"
-                        class="bg-indigo-800 text-white border-2 border-indigo-400 py-5 rounded-3xl font-black tracking-widest uppercase text-sm hover:bg-indigo-700 transition-all shadow-xl">Create
-                        Blank Canvas</button>
-                </div>
-            </section>
         </div>
     </main>
 
@@ -163,11 +186,11 @@
             document.getElementById('profile-avatar').innerText = user.name.charAt(0).toUpperCase();
         }
 
-        // --- Core Utility & Auth Logic (Restored) ---
-        function showToast(msg) {
+        function showToast(msg, type = "info") {
             const toastRoot = document.getElementById('toast-root');
             if (toastRoot) {
-                toastRoot.innerHTML = `<div class="fixed top-6 right-6 z-[9999] p-4 rounded-2xl shadow-2xl bg-gray-900 text-white text-sm font-semibold">${msg}</div>`;
+                const bg = type === 'error' ? 'bg-red-600' : 'bg-gray-900';
+                toastRoot.innerHTML = `<div class="fixed top-4 right-4 sm:top-6 sm:right-6 z-[10001] p-3.5 sm:p-4 rounded-xl sm:rounded-2xl shadow-2xl max-w-[calc(100vw-2rem)] ${bg} text-white text-xs sm:text-sm font-semibold">${msg}</div>`;
                 setTimeout(() => toastRoot.innerHTML = '', 3000);
             } else {
                 alert(msg);
@@ -214,8 +237,6 @@
         setMinDateTime('ex-valid');
         lucide.createIcons();
 
-        // --- Exam Generation Methods ---
-
         function handleChatGPT() {
             const topic = document.getElementById('ex-topic').value;
             const count = document.getElementById('ex-count').value;
@@ -227,7 +248,6 @@
             if (!topic || !title) return showToast("Examination Title and Topic are required.");
             if (!validUntil) return showToast("Due Date (Valid Until) is required.", "error");
 
-            // Create the prompt for the user to copy/paste or just use in the URL
             const prompt = `Create ${count} multiple-choice questions about "${topic}" AND create exactly 3 separate unique questions about the same topic to be used as anti-cheat penalty questions.
 Information restriction: The difficulty level of ALL questions must be firmly set to ${difficulty}. 
 
@@ -239,11 +259,9 @@ Format your response EXACTLY as a JSON object with this structure:
 
 CRITICAL: You MUST wrap the entire JSON output inside a single markdown code block (using \`\`\`json and \`\`\`) so I can easily use the 'Copy code' button. Do not add any conversational text before or after the code block.`;
 
-            // Open ChatGPT with the prompt
             const chatUrl = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
             window.open(chatUrl, '_blank');
 
-            // Set up the pending exam state so review page knows to ask for the paste
             const pendingExam = {
                 title,
                 topic,
@@ -269,7 +287,6 @@ CRITICAL: You MUST wrap the entire JSON output inside a single markdown code blo
             const validUntil = document.getElementById('ex-valid').value;
             const difficulty = document.getElementById('ex-diff').value;
 
-            // Enforce topic requirement for manual exams too so anti-cheat AI works
             if (!title || !topic) {
                 return showToast("Examination Title and Topic are required. (Topic is used for AI anti-cheat)");
             }
