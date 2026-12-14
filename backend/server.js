@@ -6,6 +6,7 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const helmet = require('helmet');
+const jwt = require('jsonwebtoken');
 
 // Use built-in fetch if Node 18+, otherwise fallback to node-fetch
 const fetch = (...args) => import('node-fetch').then(({ default: fetch }) => fetch(...args));
@@ -244,13 +245,17 @@ app.post('/api/login', async (req, res) => {
             await user.save();
         }
 
+        const userPayload = {
+            id: role === 'teacher' ? user.teacherId : user.studentId,
+            name: user.name,
+            role
+        };
+        const token = jwt.sign(userPayload, JWT_SECRET, { expiresIn: '24h' });
+
         res.json({
             success: true,
-            user: {
-                id: role === 'teacher' ? user.teacherId : user.studentId,
-                name: user.name,
-                role
-            }
+            token,
+            user: userPayload
         });
     } catch (error) {
         console.error("Login Error:", error);
