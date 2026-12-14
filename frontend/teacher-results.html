@@ -263,7 +263,10 @@
 
         async function loadResults() {
             try {
-                const exRes = await fetch(`${API_URL}/exams`);
+                const token = sessionStorage.getItem('eduguard_token');
+                const exRes = await fetch(`${API_URL}/exams`, {
+                    headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
+                });
                 if (exRes.ok) {
                     const exams = await exRes.json();
                     currentExam = exams.find(e => String(e._id) === String(examId) || String(e.id) === String(examId));

@@ -180,7 +180,10 @@
 
         async function fetchExams() {
             try {
-                const res = await fetch(`${API_BASE}/exams`);
+                const token = sessionStorage.getItem('eduguard_token');
+                const res = await fetch(`${API_BASE}/exams`, {
+                    headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
+                });
                 const exams = await res.json();
                 renderStats(exams);
                 renderList(exams);
@@ -277,7 +280,10 @@
 
             // 2. Background database update
             try {
-                const res = await fetch(`${API_BASE}/exams`);
+                const token = sessionStorage.getItem('eduguard_token');
+                const res = await fetch(`${API_BASE}/exams`, {
+                    headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
+                });
                 const exams = await res.json();
                 const ex = exams.find(e => e._id === id);
                 if (ex) {
@@ -307,7 +313,10 @@
         }
 
         async function editExam(id) {
-            const res = await fetch(`${API_BASE}/exams`);
+            const token = sessionStorage.getItem('eduguard_token');
+            const res = await fetch(`${API_BASE}/exams`, {
+                headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
+            });
             const exams = await res.json();
             const ex = exams.find(e => e._id === id);
             sessionStorage.setItem('pendingExam', JSON.stringify(ex));

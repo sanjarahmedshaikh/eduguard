@@ -208,7 +208,10 @@
             if (iconWrapper) iconWrapper.classList.add('animate-spin');
 
             try {
-                const res = await fetch(`${API_URL}/exams`);
+                const token = sessionStorage.getItem('eduguard_token');
+                const res = await fetch(`${API_URL}/exams`, {
+                    headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
+                });
                 if (!res.ok) throw new Error("Server responded with an error");
 
                 const allExams = await res.json();

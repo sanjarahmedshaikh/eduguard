@@ -317,29 +317,29 @@ app.put('/api/profile', async (req, res) => {
 
 app.get('/api/exams', async (req, res) => {
     try {
-        let isTeacher = false;
         const authHeader = req.headers.authorization;
         const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
-        if (token) {
-            try {
-                const decoded = jwt.verify(token, JWT_SECRET);
-                if (decoded.role === 'teacher') isTeacher = true;
-            } catch (e) {}
+        if (!token) {
+            return res.status(401).json({ error: 'Authentication required' });
         }
 
+        let decoded;
+        try {
+            decoded = jwt.verify(token, JWT_SECRET);
+        } catch (e) {
+            return res.status(401).json({ error: 'Invalid or expired token' });
+        }
+
+        const isTeacher = decoded.role === 'teacher';
         const exams = await Exam.find(isTeacher ? {} : { status: 'Published' });
 
         const responseExams = exams.map(e => {
             const examObj = { ...e.toObject(), id: e._id };
 
-            // Strip correct answers unless the request is for a teacher
+            // Omit questions & penaltyQuestions on list endpoint for non-teachers
             if (!isTeacher) {
-                if (Array.isArray(examObj.questions)) {
-                    examObj.questions = examObj.questions.map(({ correctIndex, ...rest }) => rest);
-                }
-                if (Array.isArray(examObj.penaltyQuestions)) {
-                    examObj.penaltyQuestions = examObj.penaltyQuestions.map(({ correctIndex, ...rest }) => rest);
-                }
+                delete examObj.questions;
+                delete examObj.penaltyQuestions;
             }
 
             return examObj;
@@ -349,6 +349,52 @@ app.get('/api/exams', async (req, res) => {
     } catch (error) {
         console.error("Failed to fetch exams:", error);
         res.status(500).json({ error: "Failed to fetch exams" });
+    }
+});
+
+app.get('/api/exams/:id', async (req, res) => {
+    try {
+        const authHeader = req.headers.authorization;
+        const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+        if (!token) {
+            return res.status(401).json({ error: 'Authentication required' });
+        }
+
+        let decoded;
+        try {
+            decoded = jwt.verify(token, JWT_SECRET);
+        } catch (e) {
+            return res.status(401).json({ error: 'Invalid or expired token' });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ error: 'Invalid Exam ID' });
+        }
+
+        const exam = await Exam.findById(req.params.id);
+        if (!exam) {
+            return res.status(404).json({ error: 'Exam not found' });
+        }
+
+        const isTeacher = decoded.role === 'teacher';
+        if (!isTeacher && exam.status !== 'Published') {
+            return res.status(403).json({ error: 'Exam is not published' });
+        }
+
+        const examObj = { ...exam.toObject(), id: exam._id };
+        if (!isTeacher) {
+            if (Array.isArray(examObj.questions)) {
+                examObj.questions = examObj.questions.map(({ correctIndex, ...rest }) => rest);
+            }
+            if (Array.isArray(examObj.penaltyQuestions)) {
+                examObj.penaltyQuestions = examObj.penaltyQuestions.map(({ correctIndex, ...rest }) => rest);
+            }
+        }
+
+        res.json(examObj);
+    } catch (error) {
+        console.error("Failed to fetch exam:", error);
+        res.status(500).json({ error: "Failed to fetch exam" });
     }
 });
 

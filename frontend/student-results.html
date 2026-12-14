@@ -177,7 +177,9 @@
             try {
                 const token = sessionStorage.getItem('eduguard_token');
                 const [exRes, sRes] = await Promise.all([
-                    fetch(`${API_URL}/exams`),
+                    fetch(`${API_URL}/exams`, {
+                        headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
+                    }),
                     fetch(`${API_URL}/submissions/student/${user.id}`, {
                         headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
                     })

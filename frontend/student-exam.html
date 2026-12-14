@@ -141,9 +141,11 @@
 
         async function init() {
             try {
-                const res = await fetch(`${API_URL}/exams`);
-                const exams = await res.json();
-                activeExam = exams.find(e => e._id === examId);
+                const token = sessionStorage.getItem('eduguard_token');
+                const res = await fetch(`${API_URL}/exams/${examId}`, {
+                    headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
+                });
+                activeExam = res.ok ? await res.json() : null;
 
                 if (!activeExam) {
                     showToast("Exam not found.", "error");
