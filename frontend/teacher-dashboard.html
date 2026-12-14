@@ -48,13 +48,7 @@
 
         <!-- Profile & Sign Out Bottom Section -->
         <div class="bottom-container contents md:flex md:mt-auto md:pb-10 w-full md:px-8 md:flex-col md:gap-4 md:items-stretch">
-            <div
-                class="hidden md:flex items-center justify-start gap-3 text-[10px] font-black tracking-widest text-green-600 bg-green-50 p-2.5 md:px-4 md:py-3 rounded-xl border border-green-100 shadow-sm w-full"
-                title="System Online">
-                <i data-lucide="wifi" class="w-4 h-4 flex-shrink-0 text-green-600"></i>
-                <span class="hidden md:inline-block">SYSTEM ONLINE</span>
-            </div>
-
+            
             <div class="hidden md:flex flex-col gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100 shadow-sm w-full items-stretch">
                 <div class="profile-box flex items-center gap-3 overflow-hidden justify-center md:justify-start">
                     <div id="profile-avatar" onclick="sidebarNavigate('profile.html')"
@@ -127,9 +121,8 @@
     </main>
 
     <script>
-        const API_BASE = window.API_BASE || "https://eduguard-2xfk.onrender.com/api";
+        const API_URL = window.API_BASE || "https://eduguard-2xfk.onrender.com/api";
         const user = JSON.parse(sessionStorage.getItem('eduguard_user'));
-        const token = sessionStorage.getItem('eduguard_token');
 
         if (!user || user.role !== 'teacher') {
             safeNavigate('index.html');
@@ -257,10 +250,7 @@
                     ex.showExpiredToStudents = newState;
                     await fetch(`${API_BASE}/exams`, {
                         method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-                        },
+                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(ex)
                     });
                     showToast(`Exam ${newState ? 'will be visible' : 'is now hidden'} to students when expired.`);
@@ -273,19 +263,14 @@
 
         async function deleteExam(id) {
             if (!confirm("Delete this exam?")) return;
-            await fetch(`${API_BASE}/exams/${id}`, {
-                method: 'DELETE',
-                headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
-            });
+            await fetch(`${API_BASE}/exams/${id}`, { method: 'DELETE' });
             fetchExams();
         }
 
         function viewResults(id) { sessionStorage.setItem('view_exam_id', id); safeNavigate('teacher-results.html'); }
 
         async function editExam(id) {
-            const res = await fetch(`${API_BASE}/exams`, {
-                headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
-            });
+            const res = await fetch(`${API_BASE}/exams`);
             const exams = await res.json();
             const ex = exams.find(e => e._id === id);
             sessionStorage.setItem('pendingExam', JSON.stringify(ex));

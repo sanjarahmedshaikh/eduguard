@@ -96,13 +96,7 @@
 
         <!-- Profile & Sign Out Bottom Section -->
         <div class="bottom-container contents md:flex md:mt-auto md:pb-10 w-full md:px-8 md:flex-col md:gap-4 md:items-stretch">
-            <div
-                class="hidden md:flex items-center justify-start gap-3 text-[10px] font-black tracking-widest text-green-600 bg-green-50 p-2.5 md:px-4 md:py-3 rounded-xl border border-green-100 shadow-sm w-full"
-                title="System Online">
-                <i data-lucide="wifi" class="w-4 h-4 flex-shrink-0 text-green-600"></i>
-                <span class="hidden md:inline-block">SYSTEM ONLINE</span>
-            </div>
-
+            
             <div class="hidden md:flex flex-col gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100 shadow-sm w-full items-stretch">
                 <div class="profile-box flex items-center gap-3 overflow-hidden justify-center md:justify-start">
                     <div id="profile-avatar" onclick="sidebarNavigate('profile.html')"
@@ -211,16 +205,6 @@
 
         
 
-        function escapeHtml(str) {
-            if (!str && str !== 0) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
         function formatDate(dateString) {
             if (!dateString) return "Unknown Date";
             try {
@@ -232,10 +216,9 @@
             }
         }
 
-        const API_BASE = window.API_BASE || "https://eduguard-2xfk.onrender.com/api";
+        const API_URL = window.API_BASE || "https://eduguard-2xfk.onrender.com/api";
         const examId = sessionStorage.getItem('view_exam_id');
         const user = JSON.parse(sessionStorage.getItem('eduguard_user'));
-        const token = sessionStorage.getItem('eduguard_token');
 
         if (user && user.role === 'teacher') {
             document.getElementById('profile-name').innerText = user.name;
@@ -254,15 +237,13 @@
 
         async function loadResults() {
             try {
-                const exRes = await fetch(`${API_BASE}/exams`);
+                const exRes = await fetch(`${API_URL}/exams`);
                 if (exRes.ok) {
                     const exams = await exRes.json();
                     currentExam = exams.find(e => String(e._id) === String(examId) || String(e.id) === String(examId));
                 }
 
-                const res = await fetch(`${API_BASE}/submissions/${examId}`, {
-                    headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
-                });
+                const res = await fetch(`${API_BASE}/submissions/${examId}`);
                 let fetchedSubs = await res.json();
                 if (!res.ok || !Array.isArray(fetchedSubs)) {
                     showToast(fetchedSubs.error || "Failed to fetch results", "error");
@@ -277,8 +258,8 @@
                 document.getElementById('results-body').innerHTML = currentSubmissions.length === 0 ? `<tr><td colspan="5" class="p-10 text-center text-gray-500">No submissions found.</td></tr>` : currentSubmissions.map((s, index) => `
                     <tr class="hover:bg-indigo-50/30 transition-colors">
                         <td class="p-6">
-                            <p class="font-black text-gray-900 text-xl">${escapeHtml(s.studentName)}</p>
-                            <p class="text-[10px] text-gray-400 font-mono font-bold mt-1 uppercase">ID: ${escapeHtml(s.studentId)}</p>
+                            <p class="font-black text-gray-900 text-xl">${s.studentName}</p>
+                            <p class="text-[10px] text-gray-400 font-mono font-bold mt-1 uppercase">ID: ${s.studentId}</p>
                         </td>
                         <td class="p-6">
                             <span class="flex items-center gap-2 bg-gray-50 w-fit px-3 py-1.5 rounded-lg border border-gray-100 text-gray-500 text-xs font-bold shadow-sm whitespace-nowrap"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${formatDate(s.date)}</span>

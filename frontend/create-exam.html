@@ -49,16 +49,9 @@
         </div>
 
         <!-- Profile & Sign Out Bottom Section -->
-        <div
-            class="bottom-container contents md:flex md:mt-auto md:pb-10 w-full md:px-8 md:flex-col md:gap-4 md:items-stretch">
-            <div class="hidden md:flex items-center justify-start gap-3 text-[10px] font-black tracking-widest text-green-600 bg-green-50 p-2.5 md:px-4 md:py-3 rounded-xl border border-green-100 shadow-sm w-full"
-                title="System Online">
-                <i data-lucide="wifi" class="w-4 h-4 flex-shrink-0 text-green-600"></i>
-                <span class="hidden md:inline-block">SYSTEM ONLINE</span>
-            </div>
-
-            <div
-                class="hidden md:flex flex-col gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100 shadow-sm w-full items-stretch">
+        <div class="bottom-container contents md:flex md:mt-auto md:pb-10 w-full md:px-8 md:flex-col md:gap-4 md:items-stretch">
+            
+            <div class="hidden md:flex flex-col gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100 shadow-sm w-full items-stretch">
                 <div class="profile-box flex items-center gap-3 overflow-hidden justify-center md:justify-start">
                     <div id="profile-avatar" onclick="sidebarNavigate('profile.html')"
                         class="w-10 h-10 bg-indigo-100 text-indigo-700 rounded-xl flex items-center justify-center font-black flex-shrink-0 text-lg border border-indigo-200 cursor-pointer md:cursor-default"
@@ -160,7 +153,7 @@
     </main>
 
     <script>
-        const API_BASE = window.API_BASE || "https://eduguard-2xfk.onrender.com/api";
+        const API_URL = window.API_BASE || "https://eduguard-2xfk.onrender.com/api";
         const user = JSON.parse(sessionStorage.getItem('eduguard_user'));
 
         if (!user || user.role !== 'teacher') {

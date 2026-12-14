@@ -63,7 +63,7 @@
     </main>
 
     <script>
-        const API_BASE = window.API_BASE || "https://eduguard-2xfk.onrender.com/api";
+        const API_URL = window.API_BASE || "https://eduguard-2xfk.onrender.com/api";
         let state = { authMode: 'login', authRoleSelection: 'student', isConnecting: false };
 
         function showToast(msg, type = 'success') {
@@ -85,7 +85,7 @@
                 const endpoint = state.authMode === 'login' ? '/login' : '/register';
                 const payload = { role: state.authRoleSelection, id, password: pass, name };
 
-                const res = await fetch(`${API_BASE}${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const res = await fetch(`${API_URL}${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Authentication failed');
 
@@ -94,7 +94,6 @@
                     state.authMode = 'login'; updateView();
                 } else {
                     sessionStorage.setItem('eduguard_user', JSON.stringify(data.user));
-                    if (data.token) sessionStorage.setItem('eduguard_token', data.token);
                     window.location.href = data.user.role === 'teacher' ? 'teacher-dashboard.html' : 'student-dashboard.html';
                 }
             } catch (err) { showToast(err.message, "error"); }
@@ -122,7 +121,7 @@
                 </form>
                 <div class="mt-8 text-center"><p class="text-gray-500 font-medium">${state.authMode === 'login' ? "Don't have an account? " : "Already have an account? "}<button onclick="state.authMode='${state.authMode === 'login' ? 'register' : 'login'}'; updateView();" class="text-indigo-600 font-black hover:underline">${state.authMode === 'login' ? 'Register Now' : 'Sign In Here'}</button></p></div>
             `;
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
         updateView();
     </script>

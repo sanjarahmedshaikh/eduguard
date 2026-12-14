@@ -16,9 +16,7 @@
 
     <!-- Sidebar -->
     <div id="sidebar" onclick="handleSidebarClick(event)"
-        class="fixed bottom-0 left-0 right-0 h-[4.5rem] md:h-screen bg-white border-t md:border-t-0 md:border-r border-gray-100 flex flex-row md:flex-col justify-around md:justify-start pt-0 md:pt-6 z-[100] md:z-50 overflow-visible md:overflow-y-auto flex-shrink-0 w-full md:w-72 transition-all duration-300 md:relative">
-        
-
+        class="fixed bottom-4 left-4 right-4 max-w-md mx-auto md:max-w-none md:mx-0 md:bottom-0 md:left-0 md:right-0 h-16 md:h-screen bg-white/95 backdrop-blur-md md:bg-white border border-gray-200/80 md:border-t-0 md:border-b-0 md:border-l-0 md:border-r md:border-gray-100 rounded-full md:rounded-none shadow-2xl md:shadow-none px-2 md:px-0 flex flex-row md:flex-col justify-around md:justify-start pt-0 md:pt-6 z-[100] md:z-50 overflow-visible md:overflow-y-auto flex-shrink-0 w-auto md:w-72 transition-all duration-300 md:relative">
 
         <div onclick="toggleSidebar(event)" class="logo-container hidden md:flex cursor-pointer mb-10 px-8 w-full pt-2 flex-col items-start">
             <h1 class="text-3xl font-black text-indigo-600 flex items-center justify-start gap-3">
@@ -33,28 +31,22 @@
 
         <div class="nav-container contents md:flex md:flex-col md:gap-3 md:px-6 w-full md:items-stretch">
             <button onclick="sidebarNavigate('student-dashboard.html')"
-                class="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-4 p-2 md:px-5 md:py-3.5 rounded-xl md:rounded-2xl w-auto md:w-full transition-all text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-bold"
+                class="flex flex-col md:flex-row items-center justify-center md:justify-start gap-0.5 md:gap-4 px-4 py-1.5 md:px-5 md:py-3.5 rounded-full md:rounded-2xl w-auto md:w-full transition-all text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-bold"
                 title="Assessments">
-                <i data-lucide="book-open" class="w-[22px] h-[22px] flex-shrink-0"></i>
-                <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-1 md:mt-0">Assessments</span>
+                <i data-lucide="book-open" class="w-[20px] h-[20px] md:w-[22px] md:h-[22px] flex-shrink-0"></i>
+                <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-0.5 md:mt-0">Assessments</span>
             </button>
             <button onclick="sidebarNavigate('student-results.html')"
-                class="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-4 p-2 md:px-5 md:py-3.5 rounded-xl md:rounded-2xl w-auto md:w-full transition-all text-orange-700 bg-orange-50/80 font-black shadow-sm border border-orange-100"
+                class="flex flex-col md:flex-row items-center justify-center md:justify-start gap-0.5 md:gap-4 px-4 py-1.5 md:px-5 md:py-3.5 rounded-full md:rounded-2xl w-auto md:w-full transition-all text-orange-700 bg-orange-50/80 font-black shadow-sm border border-orange-100"
                 title="My History">
-                <i data-lucide="history" class="w-[22px] h-[22px] flex-shrink-0"></i>
-                <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-1 md:mt-0">My History</span>
+                <i data-lucide="history" class="w-[20px] h-[20px] md:w-[22px] md:h-[22px] flex-shrink-0"></i>
+                <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-0.5 md:mt-0">My History</span>
             </button>
         </div>
 
         <!-- Profile & Sign Out Bottom Section -->
         <div class="bottom-container contents md:flex md:mt-auto md:pb-10 w-full md:px-8 md:flex-col md:gap-4 md:items-stretch">
-            <div
-                class="hidden md:flex items-center justify-start gap-3 text-[10px] font-black tracking-widest text-green-600 bg-green-50 p-2.5 md:px-4 md:py-3 rounded-xl border border-green-100 shadow-sm w-full"
-                title="System Online">
-                <i data-lucide="wifi" class="w-4 h-4 flex-shrink-0 text-green-600"></i>
-                <span class="hidden md:inline-block">SYSTEM ONLINE</span>
-            </div>
-
+            
             <div class="hidden md:flex flex-col gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100 shadow-sm w-full items-stretch">
                 <div class="profile-box flex items-center gap-3 overflow-hidden justify-center md:justify-start">
                     <div id="profile-avatar" onclick="sidebarNavigate('profile.html')"
@@ -75,9 +67,11 @@
                 </button>
             </div>
 
-            <button onclick="sidebarNavigate('profile.html')" class="md:hidden flex flex-col items-center justify-center gap-1 p-2 w-auto transition-all text-gray-500 hover:text-indigo-600 font-bold" title="Profile">
-                <i data-lucide="user" class="w-[22px] h-[22px] flex-shrink-0"></i>
-                <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-1 md:mt-0">Profile</span>
+            <button onclick="sidebarNavigate('profile.html')"
+                class="md:hidden flex flex-col items-center justify-center gap-0.5 px-4 py-1.5 rounded-full w-auto transition-all text-gray-500 hover:text-indigo-600 font-bold"
+                title="Profile">
+            <i data-lucide="user" class="w-[20px] h-[20px] flex-shrink-0"></i>
+            <span class="text-[10px] md:text-sm tracking-wide block md:inline-block mt-0.5 md:mt-0">Profile</span>
             </button>
             <button onclick="logout(); event.stopPropagation();"
                 class="hidden md:flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 p-2 md:px-4 md:py-3 text-gray-500 hover:text-red-600 md:hover:bg-red-50 border border-transparent md:hover:border-red-100 rounded-xl transition-all font-bold w-auto md:w-full group"
@@ -92,8 +86,7 @@
     <div id="sidebar-overlay" onclick="collapseSidebar()"></div>
 
     <!-- Main Content -->
-    <main class="flex-1 relative h-screen overflow-y-auto w-full p-4 md:p-10 pb-8 max-w-6xl mx-auto">
-        <h2 class="text-2xl md:text-4xl font-black tracking-tight mb-6 md:mb-8 text-gray-900 flex items-center gap-3 md:gap-4">
+    <main id="main-content" class="flex-1 relative h-screen overflow-y-auto w-full p-4 md:p-10 pb-28 md:pb-8 max-w-6xl mx-auto transition-transform duration-200 ease-out">        <h2 class="text-2xl md:text-4xl font-black tracking-tight mb-6 md:mb-8 text-gray-900 flex items-center gap-3 md:gap-4">
             <div class="bg-indigo-100 text-indigo-600 p-3 rounded-2xl"><i data-lucide="history" class="w-8 h-8"></i>
             </div> My History
         </h2>
@@ -148,7 +141,7 @@
 
         
 
-        const API_BASE = window.API_BASE || "https://eduguard-2xfk.onrender.com/api";
+        const API_URL = window.API_BASE || "https://eduguard-2xfk.onrender.com/api";
         const user = JSON.parse(sessionStorage.getItem('eduguard_user'));
 
         if (!user || user.role !== 'student') {
@@ -214,7 +207,11 @@
 
         // Render static icons on page load
         lucide.createIcons();
+
+
+        
     </script>
+
 </body>
 
 </html>

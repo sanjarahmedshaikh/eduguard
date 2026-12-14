@@ -1,15 +1,14 @@
-// shortcut: Google DNS override required for local ISP resolving Atlas SRV records
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '8.8.4.4']);
 
+const crypto = require('crypto');
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const helmet = require('helmet');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const rateLimit = require('express-rate-limit');
 
+// Use built-in fetch if Node 18+, otherwise fallback to node-fetch
+const fetch = (...args) => import('node-fetch').then(({ default: fetch }) => fetch(...args));
 require('dotenv').config();
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -32,10 +31,12 @@ const allowedOrigins = [
     'http://127.0.0.1:5501'
 ];
 
+const isLocalOrigin = (origin) =>
+    /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/.test(origin);
+
 app.use(cors({
     origin: (origin, callback) => {
-        // Allow requests with no origin (like mobile apps, curl, or Postman)
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.netlify.app') || isLocalOrigin(origin)) {
             return callback(null, true);
         }
         return callback(new Error('Blocked by CORS'));
@@ -43,37 +44,6 @@ app.use(cors({
     credentials: true
 }));
 app.use(express.json());
-
-// Prevent NoSQL Injection: recursively strip keys with $ or .
-const sanitizeNoSql = (req, res, next) => {
-    const sanitize = (obj) => {
-        if (!obj || typeof obj !== 'object') return;
-        for (const key of Object.keys(obj)) {
-            if (key.startsWith('$') || key.includes('.')) {
-                delete obj[key];
-            } else if (typeof obj[key] === 'object') {
-                sanitize(obj[key]);
-            }
-        }
-    };
-    if (req.body) sanitize(req.body);
-    if (req.query) sanitize(req.query);
-    if (req.params) sanitize(req.params);
-    next();
-};
-app.use(sanitizeNoSql);
-
-// Rate limiting: Protect authentication routes against brute-force attacks
-const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 50,
-    message: { error: "Too many attempts from this IP. Please try again after 15 minutes." },
-    standardHeaders: true,
-    legacyHeaders: false
-});
-
-app.use('/api/login', authLimiter);
-app.use('/api/register', authLimiter);
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGO_URI)
@@ -103,7 +73,7 @@ const examSchema = new mongoose.Schema({
     passGrade: Number,
     status: { type: String, enum: ['Published', 'Draft'], default: 'Draft' },
     validUntil: String,
-    showExpiredToStudents: { type: Boolean, default: true },
+    showExpiredToStudents: { type: Boolean, default: true }, // FIX: Added visibility control to Schema so it actually saves!
     questions: [{
         q: String,
         options: [String],
@@ -137,12 +107,11 @@ const submissionSchema = new mongoose.Schema({
 });
 
 const examSessionSchema = new mongoose.Schema({
-    studentId: { type: String, required: true },
-    studentName: { type: String, required: true },
-    examId: { type: mongoose.Schema.Types.ObjectId, ref: 'Exam', required: true },
+    studentId: String,
+    examId: { type: mongoose.Schema.Types.ObjectId, ref: 'Exam' },
     shuffleCount: { type: Number, default: 0 },
-    replacedIndices: [{ type: Number }],
-    penaltyQuestionIndices: [{ type: Number }],
+    replacedIndices: { type: [Number], default: [] },
+    penaltyQuestionIndices: { type: [Number], default: [] },
     isCompleted: { type: Boolean, default: false },
     startedAt: { type: Date, default: Date.now }
 });
@@ -205,17 +174,32 @@ const requireTeacher = (req, res, next) => {
    AUTHENTICATION ROUTES
 ============================ */
 
+const hashPassword = (password) => {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+    return `scrypt:${salt}:${hash}`;
+};
+
+const verifyPassword = (password, stored) => {
+    if (typeof stored !== 'string') return false;
+    if (!stored.startsWith('scrypt:')) {
+        return password === stored;
+    }
+    const [, salt, hash] = stored.split(':');
+    if (!salt || !hash) return false;
+    const derived = crypto.scryptSync(password, salt, 64);
+    const expected = Buffer.from(hash, 'hex');
+    return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
+};
+
 app.post('/api/register', async (req, res) => {
     try {
         const { role, id, password, name } = req.body;
         if (!role || !id || !password || !name) {
             return res.status(400).json({ error: "All fields are required" });
         }
-        if (typeof role !== 'string' || typeof id !== 'string' || typeof password !== 'string' || typeof name !== 'string') {
-            return res.status(400).json({ error: "Invalid field format" });
-        }
 
-        const hashedPassword = await bcrypt.hash(password, 10);
+        const hashedPassword = hashPassword(String(password));
 
         if (role === 'teacher') {
             const existing = await Teacher.findOne({ teacherId: id });
@@ -242,9 +226,6 @@ app.post('/api/login', async (req, res) => {
         if (!role || !id || !password) {
             return res.status(400).json({ error: "All fields are required" });
         }
-        if (typeof role !== 'string' || typeof id !== 'string' || typeof password !== 'string') {
-            return res.status(400).json({ error: "Invalid field format" });
-        }
 
         let user;
         if (role === 'teacher') {
@@ -253,33 +234,18 @@ app.post('/api/login', async (req, res) => {
             user = await Student.findOne({ studentId: id });
         }
 
-        if (!user) return res.status(401).json({ error: 'Invalid ID or Password' });
-
-        let isMatch = false;
-        try {
-            isMatch = await bcrypt.compare(password, user.password);
-        } catch (e) {
-            isMatch = false;
+        if (!user || !verifyPassword(String(password), user.password)) {
+            return res.status(401).json({ error: 'Invalid ID or Password' });
         }
 
-        // Backward compatibility: automatically migrate legacy plaintext accounts to bcrypt hash on successful login
-        if (!isMatch && user.password === password) {
-            isMatch = true;
-            user.password = await bcrypt.hash(password, 10);
+        // Upgrade legacy plaintext passwords to scrypt hashes on login
+        if (!user.password.startsWith('scrypt:')) {
+            user.password = hashPassword(String(password));
             await user.save();
         }
 
-        if (!isMatch) return res.status(401).json({ error: 'Invalid ID or Password' });
-
-        const token = jwt.sign(
-            { id: role === 'teacher' ? user.teacherId : user.studentId, role, name: user.name },
-            JWT_SECRET,
-            { expiresIn: '7d' }
-        );
-
         res.json({
             success: true,
-            token,
             user: {
                 id: role === 'teacher' ? user.teacherId : user.studentId,
                 name: user.name,
@@ -292,98 +258,50 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
-/* ============================
-   EXAM SESSION & PROCTORING
-============================ */
-
-app.post('/api/exam-session/start', verifyStudentSession, async (req, res) => {
+app.put('/api/profile', async (req, res) => {
     try {
-        const { studentId, studentName, examId } = req.body;
-        if (!studentId || !examId) return res.status(400).json({ error: "Missing required fields" });
-        if (typeof studentId !== 'string' || typeof examId !== 'string' || !mongoose.Types.ObjectId.isValid(examId)) {
-            return res.status(400).json({ error: "Invalid field format or Exam ID" });
+        const { role, id, name } = req.body;
+        if (typeof id !== 'string' || typeof name !== 'string' || !name.trim()) {
+            return res.status(400).json({ error: 'Valid ID and display name are required' });
         }
 
-        const exam = await Exam.findById(examId);
-        if (!exam) return res.status(404).json({ error: "Exam not found" });
-
-        if (exam.status !== 'Published') {
-            return res.status(403).json({ error: "Exam is not open." });
+        const cleanName = name.trim();
+        let updatedUser;
+        if (role === 'teacher') {
+            updatedUser = await Teacher.findOneAndUpdate(
+                { teacherId: id },
+                { name: cleanName },
+                { new: true }
+            );
+        } else if (role === 'student') {
+            updatedUser = await Student.findOneAndUpdate(
+                { studentId: id },
+                { name: cleanName },
+                { new: true }
+            );
+        } else {
+            return res.status(400).json({ error: 'Invalid role' });
         }
-        if (exam.validUntil && new Date() > new Date(exam.validUntil)) {
-            return res.status(403).json({ error: "This exam has expired." });
-        }
 
-        const existingSubmission = await Submission.findOne({ studentId, examId });
-        if (existingSubmission) {
-            return res.status(400).json({ error: "You have already completed this exam." });
-        }
-
-        let session = await ExamSession.findOne({ studentId, examId, isCompleted: false }).sort({ startedAt: -1 });
-        if (!session) {
-            session = await new ExamSession({
-                studentId,
-                studentName: typeof studentName === 'string' ? studentName : 'Student',
-                examId,
-                shuffleCount: 0
-            }).save();
+        if (!updatedUser) {
+            return res.status(404).json({ error: 'User not found' });
         }
 
         res.json({
-            sessionId: session._id,
-            shuffleCount: session.shuffleCount
+            success: true,
+            user: {
+                id: role === 'teacher' ? updatedUser.teacherId : updatedUser.studentId,
+                name: updatedUser.name,
+                role
+            }
         });
     } catch (error) {
-        console.error("Failed to start/resume exam session:", error);
-        res.status(500).json({ error: "Failed to initialize exam session" });
+        console.error("Profile Update Error:", error);
+        res.status(500).json({ error: 'Failed to update profile' });
     }
 });
 
-app.post('/api/exam-session/violation', verifyStudentSession, async (req, res) => {
-    try {
-        const { studentId, examId, currentQ } = req.body;
-        if (!studentId || !examId) return res.status(400).json({ error: "Missing required fields" });
-        if (typeof studentId !== 'string' || typeof examId !== 'string' || !mongoose.Types.ObjectId.isValid(examId)) {
-            return res.status(400).json({ error: "Invalid field format or Exam ID" });
-        }
 
-        const exam = await Exam.findById(examId);
-        if (!exam) return res.status(404).json({ error: "Exam not found" });
-
-        let session = await ExamSession.findOne({ studentId, examId, isCompleted: false }).sort({ startedAt: -1 });
-        if (!session) {
-            session = new ExamSession({ studentId, studentName: 'Student', examId, shuffleCount: 0 });
-        }
-
-        session.shuffleCount += 1;
-        if (typeof currentQ === 'number') {
-            session.replacedIndices.push(currentQ);
-        }
-
-        let penaltyQuestion = null;
-        if (exam.penaltyQuestions && exam.penaltyQuestions.length > 0) {
-            const pIndex = (session.shuffleCount - 1) % exam.penaltyQuestions.length;
-            session.penaltyQuestionIndices.push(pIndex);
-            const rawPenalty = exam.penaltyQuestions[pIndex];
-            penaltyQuestion = {
-                q: rawPenalty.q,
-                options: rawPenalty.options,
-                replaced: true
-            };
-        }
-
-        await session.save();
-
-        res.json({
-            shuffleCount: session.shuffleCount,
-            penaltyQuestion,
-            terminated: session.shuffleCount > 3
-        });
-    } catch (error) {
-        console.error("Violation logging error:", error);
-        res.status(500).json({ error: "Failed to record violation" });
-    }
-});
 
 /* ============================
    EXAM MANAGEMENT
@@ -426,15 +344,11 @@ app.get('/api/exams', async (req, res) => {
     }
 });
 
-app.post('/api/exams', requireTeacher, async (req, res) => {
+app.post('/api/exams', async (req, res) => {
     try {
         const examData = req.body;
-        const targetId = examData.id || examData._id;
-        if (targetId && !mongoose.Types.ObjectId.isValid(targetId)) {
-            return res.status(400).json({ error: "Invalid Exam ID" });
-        }
-        const exam = targetId
-            ? await Exam.findByIdAndUpdate(targetId, examData, { returnDocument: 'after' })
+        const exam = examData.id || examData._id
+            ? await Exam.findByIdAndUpdate(examData.id || examData._id, examData, { returnDocument: 'after' })
             : await new Exam(examData).save();
         res.json({ ...exam.toObject(), id: exam._id });
     } catch (error) {
@@ -443,14 +357,10 @@ app.post('/api/exams', requireTeacher, async (req, res) => {
     }
 });
 
-app.delete('/api/exams/:id', requireTeacher, async (req, res) => {
+app.delete('/api/exams/:id', async (req, res) => {
     try {
-        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).json({ error: "Invalid Exam ID" });
-        }
         await Exam.findByIdAndDelete(req.params.id);
         await Submission.deleteMany({ examId: req.params.id });
-        await ExamSession.deleteMany({ examId: req.params.id });
         res.json({ success: true });
     } catch (error) {
         console.error("Failed to delete exam:", error);
@@ -458,14 +368,15 @@ app.delete('/api/exams/:id', requireTeacher, async (req, res) => {
     }
 });
 
-app.post('/api/submit', verifyStudentSession, async (req, res) => {
+app.post('/api/submit', async (req, res) => {
     try {
-        const { studentName, studentId, examId, answers } = req.body;
+        const { studentName, studentId, examId, answers, sessionQuestions, shuffleCount } = req.body;
         if (typeof studentId !== 'string' || typeof examId !== 'string' || !mongoose.Types.ObjectId.isValid(examId)) {
             return res.status(400).json({ error: "Invalid field format or Exam ID" });
         }
 
         const exam = await Exam.findById(examId);
+
         if (!exam) return res.status(404).json({ error: "Exam not found" });
 
         // Enforce published status and expiration deadline
@@ -522,12 +433,11 @@ app.post('/api/submit', verifyStudentSession, async (req, res) => {
 
             const isCorrect = studentAns >= 0 && studentAns === realCorrectIndex;
             if (isCorrect) correct++;
-
             return {
                 question: q.q,
                 options: q.options,
-                studentAnswerIndex: studentAns,
-                correctAnswerIndex: realCorrectIndex,
+                studentAnswerIndex: answers[i],
+                correctAnswerIndex: q.correctIndex,
                 isCorrect,
                 replaced: q.replaced
             };
@@ -535,39 +445,14 @@ app.post('/api/submit', verifyStudentSession, async (req, res) => {
 
         const score = Math.round((correct / questionsToGrade.length) * 100);
         const submission = await new Submission({
-            studentName: typeof studentName === 'string' ? studentName : 'Student',
-            studentId,
-            examId,
-            score,
-            passed: score >= exam.passGrade,
-            details,
-            shuffleCount: authoritativeShuffleCount
+            studentName, studentId, examId, score,
+            passed: score >= exam.passGrade, details,
+            shuffleCount: shuffleCount || 0
         }).save();
 
-        if (session) {
-            session.isCompleted = true;
-            await session.save();
-        }
-
-        // Atomic aggregate calculation: prevents concurrent submission race conditions
-        await Exam.findByIdAndUpdate(examId, [
-            {
-                $set: {
-                    avgScore: {
-                        $round: [
-                            {
-                                $divide: [
-                                    { $add: [{ $multiply: [{ $ifNull: ["$avgScore", 0] }, { $ifNull: ["$studentsCount", 0] }] }, score] },
-                                    { $add: [{ $ifNull: ["$studentsCount", 0] }, 1] }
-                                ]
-                            },
-                            0
-                        ]
-                    },
-                    studentsCount: { $add: [{ $ifNull: ["$studentsCount", 0] }, 1] }
-                }
-            }
-        ]);
+        exam.studentsCount++;
+        exam.avgScore = Math.round(((exam.avgScore * (exam.studentsCount - 1)) + score) / exam.studentsCount);
+        await exam.save();
 
         res.json(submission);
     } catch (error) {
@@ -576,11 +461,8 @@ app.post('/api/submit', verifyStudentSession, async (req, res) => {
     }
 });
 
-app.get('/api/submissions/:examId', requireTeacher, async (req, res) => {
+app.get('/api/submissions/:examId', async (req, res) => {
     try {
-        if (!mongoose.Types.ObjectId.isValid(req.params.examId)) {
-            return res.status(400).json({ error: "Invalid Exam ID" });
-        }
         res.json(await Submission.find({ examId: req.params.examId }));
     } catch (error) {
         console.error("Failed to fetch submissions:", error);
