@@ -8,10 +8,6 @@ const mongoose = require('mongoose');
 const helmet = require('helmet');
 const jwt = require('jsonwebtoken');
 
-app.get('/health', (req, res) => {
-  res.status(200).send('OK');
-});
-
 // Use built-in fetch if Node 18+, otherwise fallback to node-fetch
 const fetch = (...args) => import('node-fetch').then(({ default: fetch }) => fetch(...args));
 require('dotenv').config();
@@ -49,6 +45,9 @@ app.use(cors({
     credentials: true
 }));
 app.use(express.json());
+app.get('/api/health', (req, res) => {
+    res.status(200).send('OK');
+});
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGO_URI)
