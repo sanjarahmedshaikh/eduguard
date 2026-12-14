@@ -23,8 +23,6 @@ window.escapeHtml = function (value) {
     const teacherPages = ['teacher-dashboard.html', 'create-exam.html', 'teacher-results.html', 'review-exam.html'];
     if (!studentPages.includes(page) && !teacherPages.includes(page)) return;
 
-    // 1024px ensures all phones, foldables, and portrait tablets (including 744px & 768px iPad Mini)
-    // get the floating thumb-friendly pill bar, while laptops/desktops/landscape tablets get the full sidebar.
     const DESKTOP_BREAKPOINT = 1024;
 
     const user = (() => {
@@ -50,20 +48,34 @@ window.escapeHtml = function (value) {
     // Inject fluid, universal CSS before first paint
     const style = document.createElement('style');
     style.textContent = `
-        /* Prevent horizontal overflow on tiny screens (e.g., 280px Galaxy Fold) */
+        /* Native cross-document view transition to eliminate white page-reload flash */
+        @view-transition {
+            navigation: auto;
+        }
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            animation-duration: 0.16s;
+            animation-timing-function: ease-out;
+        }
+
         html, body {
             max-width: 100%;
             overflow-x: hidden;
         }
 
         @media (max-width: ${DESKTOP_BREAKPOINT - 1}px) {
+            /* Keep pill hidden until active-bubble is positioned to prevent 1-frame snap */
+            #sidebar:not(.pill-ready) {
+                opacity: 0 !important;
+                pointer-events: none !important;
+            }
+
             #sidebar {
                 position: fixed !important;
                 left: 50% !important;
                 right: auto !important;
                 transform: translateX(-50%) !important;
                 bottom: max(14px, calc(10px + env(safe-area-inset-bottom))) !important;
-                /* Fluid width: adapts from 260px on narrow phones up to 440px on iPads */
                 width: min(calc(100vw - 24px), 440px) !important;
                 height: clamp(58px, 8vh, 66px) !important;
                 margin: 0 !important;
@@ -78,13 +90,12 @@ window.escapeHtml = function (value) {
                 padding: 6px !important;
                 box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12) !important;
                 touch-action: pan-y;
-                transition: none !important;
+                opacity: 1;
+                transition: opacity 0.12s ease !important;
                 z-index: 9999 !important;
                 overflow: hidden !important;
             }
 
-            /* CRITICAL FIX: Hide logo/header/text/logout inside #sidebar on mobile & tablet
-               so they never hijack the 3 grid columns on >=768px screens like iPad Mini */
             #sidebar > :not(.active-bubble):not(.nav-container):not(.bottom-container):not(.tab-btn),
             #sidebar .bottom-container > :not(button[title="Profile"]),
             #sidebar .tab-btn .nav-badge,
@@ -92,7 +103,6 @@ window.escapeHtml = function (value) {
                 display: none !important;
             }
 
-            /* Unwrap containers so the 3 tab buttons sit directly in the 3-column grid */
             #sidebar .nav-container,
             #sidebar .bottom-container {
                 display: contents !important;
@@ -134,7 +144,9 @@ window.escapeHtml = function (value) {
                 margin: 0 !important;
                 border-radius: 9999px !important;
                 background: transparent !important;
+                background-color: transparent !important;
                 border: none !important;
+                border-color: transparent !important;
                 box-shadow: none !important;
                 font-size: clamp(9.5px, 2.5vw, 11px) !important;
                 line-height: 1.1 !important;
@@ -158,7 +170,6 @@ window.escapeHtml = function (value) {
                 font-weight: 800 !important;
             }
 
-            /* Ensure main content never gets stuck behind the pill bar or shifted by md:ml-* */
             main {
                 margin-left: 0 !important;
                 width: 100% !important;
@@ -166,7 +177,6 @@ window.escapeHtml = function (value) {
             }
         }
 
-        /* Ultra-wide / 4K monitor protection: keep content centered and readable */
         @media (min-width: 1600px) {
             main > div,
             main > section {
@@ -226,7 +236,6 @@ window.escapeHtml = function (value) {
                 pillBar.querySelector('.bottom-container button[title="Profile"]')
             ].filter(Boolean);
 
-        // Ensure every button has a text label on mobile/tablet even if desktop HTML hides text in a span
         const fallbackLabels = isTeacher
             ? ['Dashboard', 'Create Exam', 'Profile']
             : ['Assessments', 'My History', 'Profile'];
@@ -259,7 +268,7 @@ window.escapeHtml = function (value) {
                         if (window.sidebarNavigate) window.sidebarNavigate(targetUrl);
                         else if (window.safeNavigate) window.safeNavigate(targetUrl);
                         else window.location.href = targetUrl;
-                    }, 240);
+                    }, 300);
                 }
             }, true);
         });
@@ -330,13 +339,21 @@ window.escapeHtml = function (value) {
                     if (window.sidebarNavigate) window.sidebarNavigate(targetUrl);
                     else if (window.safeNavigate) window.safeNavigate(targetUrl);
                     else window.location.href = targetUrl;
-                }, 220);
+                }, 280);
             }
         }
 
         pillBar.addEventListener('pointerup', onPointerEnd);
         pillBar.addEventListener('pointercancel', onPointerEnd);
         window.addEventListener('resize', () => moveBubble(currentIndex, false));
+
         moveBubble(initialTab, false);
+        pillBar.classList.add('pill-ready');
+
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted) {
+                moveBubble(initialTab, false);
+            }
+        });
     });
 })();
