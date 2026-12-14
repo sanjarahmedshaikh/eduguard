@@ -15,4 +15,4 @@
   Permissions-Policy: camera=(self), microphone=(self), geolocation=()
   
   # 6. Content Security Policy (Tailored to EduGuard's CDNs & Render Backend)
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'https://eduguard-2xfk.onrender.com  https://cdn.tailwindcss.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://eduguard-2xfk.onrender.com; frame-ancestors 'none';
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://eduguard-2xfk.onrender.com; frame-ancestors 'none';
