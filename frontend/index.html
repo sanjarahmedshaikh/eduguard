@@ -81,6 +81,26 @@
             <!-- Auth Form Panel -->
             <div id="auth-panel"
                 class="lg:w-7/12 p-5 sm:p-8 md:p-10 lg:p-14 flex flex-col justify-center bg-white relative">
+                <!-- Persistent Swipeable Role Switcher -->
+                <div id="role-switcher"
+                    class="relative grid grid-cols-2 items-center bg-gray-100 p-1.5 rounded-full mb-5 sm:mb-6 select-none"
+                    style="touch-action: pan-y;">
+                    <div id="role-bubble"
+                        class="absolute top-1.5 bottom-1.5 left-1.5 rounded-full bg-white shadow-sm ring-1 ring-orange-100 pointer-events-none"
+                        style="width: calc((100% - 12px) / 2); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), scale 0.15s ease;">
+                    </div>
+                    <button id="role-btn-student" type="button" onclick="switchRole('student')"
+                        class="relative z-10 py-2.5 sm:py-3 rounded-full font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 sm:gap-2 text-orange-600">
+                        <i data-lucide="graduation-cap" class="w-4 h-4 sm:w-[18px] sm:h-[18px] flex-shrink-0"></i>
+                        <span>Student</span>
+                    </button>
+                    <button id="role-btn-teacher" type="button" onclick="switchRole('teacher')"
+                        class="relative z-10 py-2.5 sm:py-3 rounded-full font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 sm:gap-2 text-gray-500 hover:text-gray-700">
+                        <i data-lucide="briefcase" class="w-4 h-4 sm:w-[18px] sm:h-[18px] flex-shrink-0"></i>
+                        <span>Teacher</span>
+                    </button>
+                </div>
+                <div id="auth-form-area"></div>
             </div>
 
         </div>
@@ -187,21 +207,17 @@
                 ? (isTeacher ? 'Sign in to manage assessments & view reports.' : 'Enter student credentials to take assessments.')
                 : (isTeacher ? 'Create a faculty account to design exams.' : 'Create a student account to get started.');
 
-            document.getElementById('auth-panel').innerHTML = `
-                <!-- Role Switcher -->
-                <div class="flex bg-gray-100 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl mb-5 sm:mb-6">
-                    <button type="button" onclick="switchRole('student')"
-                        class="flex-1 py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2 ${!isTeacher ? 'bg-white text-orange-600 shadow-sm ring-1 ring-orange-100' : 'text-gray-500 hover:text-gray-700'}">
-                        <i data-lucide="graduation-cap" class="w-4 h-4 sm:w-[18px] sm:h-[18px] flex-shrink-0"></i>
-                        <span>Student</span>
-                    </button>
-                    <button type="button" onclick="switchRole('teacher')"
-                        class="flex-1 py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2 ${isTeacher ? 'bg-white text-indigo-600 shadow-sm ring-1 ring-indigo-100' : 'text-gray-500 hover:text-gray-700'}">
-                        <i data-lucide="briefcase" class="w-4 h-4 sm:w-[18px] sm:h-[18px] flex-shrink-0"></i>
-                        <span>Teacher</span>
-                    </button>
-                </div>
+            const roleBubble = document.getElementById('role-bubble');
+            const studentBtn = document.getElementById('role-btn-student');
+            const teacherBtn = document.getElementById('role-btn-teacher');
+            if (roleBubble && studentBtn && teacherBtn) {
+                roleBubble.style.transform = isTeacher ? 'translateX(100%)' : 'translateX(0%)';
+                roleBubble.className = `absolute top-1.5 bottom-1.5 left-1.5 rounded-full bg-white shadow-sm ring-1 pointer-events-none ${isTeacher ? 'ring-indigo-100' : 'ring-orange-100'}`;
+                studentBtn.className = `relative z-10 py-2.5 sm:py-3 rounded-full font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 sm:gap-2 ${!isTeacher ? 'text-orange-600' : 'text-gray-500 hover:text-gray-700'}`;
+                teacherBtn.className = `relative z-10 py-2.5 sm:py-3 rounded-full font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 sm:gap-2 ${isTeacher ? 'text-indigo-600' : 'text-gray-500 hover:text-gray-700'}`;
+            }
 
+            document.getElementById('auth-form-area').innerHTML = `
                 <!-- Subtle Active Portal Badge -->
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg border w-max mb-3 ${isTeacher ? 'bg-indigo-50/70 border-indigo-100 text-indigo-700' : 'bg-orange-50/70 border-orange-100 text-orange-700'}">
                     <span class="w-2 h-2 rounded-full animate-pulse ${isTeacher ? 'bg-indigo-500' : 'bg-orange-500'}"></span>
@@ -260,6 +276,73 @@
         }
 
         updateView();
+
+        // Swipe / drag animation for Student <-> Teacher switcher
+        (() => {
+            const switcher = document.getElementById('role-switcher');
+            const bubble = document.getElementById('role-bubble');
+            const studentBtn = document.getElementById('role-btn-student');
+            const teacherBtn = document.getElementById('role-btn-teacher');
+            if (!switcher || !bubble) return;
+
+            let isPointerDown = false;
+            let isDragging = false;
+            let startX = 0;
+
+            const getHalfWidth = () => (switcher.clientWidth - 12) / 2;
+
+            switcher.addEventListener('pointerdown', (e) => {
+                isPointerDown = true;
+                isDragging = false;
+                startX = e.clientX;
+            });
+
+            switcher.addEventListener('pointermove', (e) => {
+                if (!isPointerDown) return;
+                if (!isDragging && Math.abs(e.clientX - startX) > 6) {
+                    isDragging = true;
+                    bubble.style.transition = 'scale 0.15s ease';
+                    bubble.style.scale = '1.03';
+                    switcher.setPointerCapture(e.pointerId);
+                }
+                if (!isDragging) return;
+
+                const halfW = getHalfWidth();
+                const rect = switcher.getBoundingClientRect();
+                const targetX = Math.max(0, Math.min(halfW, e.clientX - rect.left - 6 - halfW / 2));
+                bubble.style.transform = `translateX(${targetX}px)`;
+
+                const hoverTeacher = targetX > halfW / 2;
+                studentBtn.classList.toggle('text-orange-600', !hoverTeacher);
+                studentBtn.classList.toggle('text-gray-500', hoverTeacher);
+                teacherBtn.classList.toggle('text-indigo-600', hoverTeacher);
+                teacherBtn.classList.toggle('text-gray-500', !hoverTeacher);
+            });
+
+            function onPointerEnd(e) {
+                if (!isPointerDown) return;
+                isPointerDown = false;
+                if (!isDragging) return;
+                isDragging = false;
+
+                bubble.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), scale 0.15s ease';
+                bubble.style.scale = '1';
+
+                const halfW = getHalfWidth();
+                const rect = switcher.getBoundingClientRect();
+                const dropX = e.clientX - rect.left - 6 - halfW / 2;
+                const nextRole = dropX > halfW / 2 ? 'teacher' : 'student';
+
+                if (nextRole !== state.authRoleSelection) {
+                    switchRole(nextRole);
+                } else {
+                    bubble.style.transform = nextRole === 'teacher' ? 'translateX(100%)' : 'translateX(0%)';
+                }
+            }
+
+            switcher.addEventListener('pointerup', onPointerEnd);
+            switcher.addEventListener('pointercancel', onPointerEnd);
+        })();
     </script>
 </body>
 
